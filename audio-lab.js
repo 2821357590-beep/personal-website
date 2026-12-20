@@ -73,7 +73,7 @@
     }
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
     context.clearRect(0, 0, width, height);
-    context.strokeStyle = "#364368";
+    context.strokeStyle = "#718b9a";
     context.beginPath();
     context.moveTo(0, height / 2);
     context.lineTo(width, height / 2);
@@ -82,7 +82,7 @@
     const step = width / peaks.length;
     peaks.forEach((peak, i) => {
       const extent = Math.max(1, peak * height * .41);
-      context.fillStyle = i / peaks.length <= progress ? "#9cc7ff" : "#867adb";
+      context.fillStyle = i / peaks.length <= progress ? "#244b66" : "#688497";
       context.fillRect(i * step, height / 2 - extent, Math.max(.7, step * .78), 2 * extent);
     });
   }

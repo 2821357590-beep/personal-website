@@ -153,7 +153,7 @@
     $("report").hidden = true;
   }
 
-  const colors = ["#91c8ff", "#bf9dff", "#76d5be", "#ffb27b"];
+  const colors = ["#285b79", "#8a4f46", "#4d7254", "#765422"];
 
   function renderRadar(axes, models) {
     const available = axes.length >= 3 && models.length;
@@ -201,10 +201,10 @@
       }
       ctx.closePath();
     }
-    ctx.strokeStyle = "#455274";
+    ctx.strokeStyle = "#b4b4a5";
     for (let ring = 1; ring <= 5; ring += 1) { polygon(axes.map(() => ring / 5)); ctx.stroke(); }
     ctx.font = "12px system-ui";
-    ctx.fillStyle = "#e0e5ff";
+    ctx.fillStyle = "#354140";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     axes.forEach(({ label }, i) => {

@@ -7,7 +7,8 @@
 | 文件 | 作用 |
 | --- | --- |
 | `index.html` | 管理网页的文字和结构，包括各个栏目、项目卡片和链接。 |
-| `styles.css` | 管理深色主题、颜色、排版、卡片样式、手机布局和波形动画。 |
+| `styles.css` | 管理纸艺主题、排版、胶带纸卡和手机布局。 |
+| `paper-headphones.jpg` | 首页的原创纸艺耳机和波形插画，作为本地静态资源加载。 |
 | `script.js` | 共用手机导航、键盘关闭、首页定位提示和项目分类筛选。 |
 | `about.html`、`about.js` | 个人介绍、专业能力和教育资料。本机教育编辑器可保存学校、学历和毕业时间。 |
 | `experience.html` | 用五张工作经历卡片记录各方向的业务背景、职责与方法。 |
@@ -26,6 +27,16 @@
 2. 点击 **Code → Download ZIP**，下载并解压到一个文件夹。
 3. 双击解压后文件夹里的 `index.html`，它会在浏览器里打开。请将 `styles.css` 和 `script.js` 与它放在同一目录。
 4. 缩窄浏览器窗口，试试手机菜单。点击项目区的分类和各卡片的「查看记录计划」。
+
+## 纸艺界面
+
+界面借鉴了参考图的撕纸边缘、暖白底色和胶带卡片。首页耳机插画使用内置 ImageGen 生成，项目中使用压缩后的 JPEG。各工作台继续共用可读性优先的表格、表单与图表样式。[设计参考](https://www.pinterest.com/pin/588775351333447608/)
+
+<details><summary>主视觉生成提示词</summary>
+
+> Generate an ORIGINAL editorial paper-collage illustration for the hero background of a Chinese personal AI audio and data evaluation portfolio. Wide landscape 3:2 framing. Full edge-to-edge torn handmade paper layers, tactile visible pulp fibers, matte, flat-lit photographed craft paper. Color palette warm unbleached ivory #f5ead4, ink cobalt and denim blue #214e7a and #3f72a2, muted ochre #d0a64b and a little sage #617057. Understated and mature. A single large over-ear headphone silhouette assembled from torn dark indigo and cream paper, located entirely on the RIGHT side; clearly recognizable two ear pads and curved band, no face, no anthropomorphic figure. A horizontal torn strip underneath on the right shows an abstract irregular audio waveform made from hand-cut pale dashes, plus one tiny neutral data-grid scrap. Balance with a broad layered ochre/ivory paper area on the left without focal objects, so a webpage will later place its heading over that side. Strong diagonal paper overlaps, clear silhouettes, restrained composition. Color fields should fill the whole canvas; no visible frame, no webpage mockup. No lettering, numerals, handwriting, logos, emojis, mascots, watermarks, or labels. Do not recreate or imitate any mascot or branded asset.
+
+</details>
 
 ## 音频评测工作台
 
