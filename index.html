@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8f5ec">
-  <meta name="description" content="个人网站，整理 AI 音频评测、视频评测、数据质检和 Benchmark 相关主题。">
-  <title>我的个人网站 · AI 评测与数据质量</title>
+  <meta name="description" content="任文璇的个人网站，整理 AI 多模态评测、数据质检和 Benchmark 项目。">
+  <title>任文璇 · AI 多模态评测工作台</title>
   <link rel="stylesheet" href="./styles.css">
   <script src="./script.js" defer></script>
 </head>
@@ -16,7 +16,7 @@
     <div class="shell header-inner">
       <a class="brand" href="#home">
         <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span>我的个人网站</span>
+        <span>任文璇</span>
       </a>
       <button class="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false" hidden>
         <span class="menu-icon" aria-hidden="true"></span>菜单
@@ -37,9 +37,9 @@
       <img class="hero-art" src="./paper-headphones.jpg" width="1536" height="1024" alt="" fetchpriority="high">
       <div class="shell hero-inner">
         <div class="hero-copy">
-          <p class="eyebrow">AI 评测<span></span>数据质量</p>
+          <p class="eyebrow">任文璇<span></span>AI 多模态评测</p>
           <h1 id="welcome-title">我的 AI<br><em>评测工作台</em></h1>
-          <p class="hero-description">从音乐学出发，记录 AI 音频与视频评测、数据质检和 Benchmark 实践。</p>
+          <p class="hero-description">湖南工业大学音乐学本科。从音视频生成评测到多模态数据质检与 Benchmark 建设。</p>
           <div class="hero-actions">
             <a class="button button-primary" href="./toolbox.html">打开工具箱</a>
             <a class="button button-secondary" href="#projects">浏览项目</a>
@@ -52,7 +52,7 @@
       <header class="section-header project-header">
         <div>
           <h2 id="projects-title">项目展示</h2>
-          <p>按主题整理评测与质检案例，各项目的实际数据和成果待补充。</p>
+          <p>按主题整理音视频评测、数据质检和 Benchmark 实践。项目职责和成果见工作经历。</p>
         </div>
         <div class="filters" role="group" aria-label="筛选项目" hidden>
           <button type="button" data-filter="all" aria-controls="project-list" aria-pressed="true">全部</button>
@@ -65,26 +65,26 @@
         <article class="card project-card" data-category="media">
           <div class="project-meta"><span class="project-icon icon-audio" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>音频</span></div>
           <h3>AI 音频评测</h3>
-          <p>围绕语音清晰度、自然度和背景噪声，整理听感评测的维度与样本记录。</p>
-          <details><summary>查看记录计划</summary><p>可补充样本来源、评分规则、典型问题片段和不同模型的可比结果。</p></details>
+          <p>从人声、背景音乐、环境音和多声源混合切入，评估生成音频。</p>
+          <details><summary>查看项目摘要</summary><p>参与评测规则制定、试标、抽检和边界案例复盘。</p><a class="text-link" href="./experience.html#audio-project">查看音频评测经历</a></details>
         </article>
         <article class="card project-card" data-category="media">
           <div class="project-meta"><span class="project-icon icon-video" aria-hidden="true"><i></i></span><span>视频</span></div>
           <h3>视频评测</h3>
-          <p>从画面稳定性、时序一致性和内容匹配度三个角度整理评测案例。</p>
-          <details><summary>查看记录计划</summary><p>可补充对比片段、问题出现的时间点，以及每项判断的依据。</p></details>
+          <p>按 Prompt 核对视频的主体、场景、行为和语义是否匹配。</p>
+          <details><summary>查看项目摘要</summary><p>参与相关性评分和规则校准。该项目评测准确率稳定在 95% 以上。</p><a class="text-link" href="./experience.html#video-project">查看视频评测经历</a></details>
         </article>
         <article class="card project-card" data-category="data">
           <div class="project-meta"><span class="project-icon icon-data" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>数据</span></div>
           <h3>数据质检</h3>
-          <p>围绕数据完整性、标注一致性和异常样本，归纳质检流程与常见问题。</p>
-          <details><summary>查看记录计划</summary><p>可补充抽样方法、问题分类、复核规则和修订前后的样本示例。</p></details>
+          <p>参与约 30 万量级的 Caption 数据处理、描述改写和图文一致性审核。</p>
+          <details><summary>查看项目摘要</summary><p>结合 Gemini 辅助核验与人工复核，数据核验准确率稳定在 90% 以上。</p><a class="text-link" href="./experience.html#caption-project">查看 Caption 质检经历</a></details>
         </article>
         <article class="card project-card" data-category="data">
           <div class="project-meta"><span class="project-icon icon-benchmark" aria-hidden="true"><i></i><i></i><i></i></span><span>基准</span></div>
           <h3>Benchmark 项目</h3>
-          <p>整理基准测试的任务、指标和对比条件，让不同模型或版本的表现可以比较。</p>
-          <details><summary>查看记录计划</summary><p>可补充数据集版本、指标定义、运行条件和可复现的对照实验。</p></details>
+          <p>参与音频专项和教育 Agent Benchmark，拆解评测维度和测试场景。</p>
+          <details><summary>查看项目摘要</summary><p>教育专项覆盖试卷版面理解、题目特征和 OCR 手写识别。</p><a class="text-link" href="./experience.html#benchmark-project">查看 Benchmark 建设经历</a></details>
         </article>
       </div>
     </section>

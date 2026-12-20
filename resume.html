@@ -3,40 +3,57 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>职业资料简历 · AI 音频评测与多模态数据质量</title>
+  <title>任文璇 · AI 多模态评测简历</title>
   <style>
     @page { size: A4; margin: 18mm 19mm; }
     * { box-sizing: border-box; }
-    body { margin: 0 auto; max-width: 46rem; color: #202942; background: white; font: 11pt/1.65 "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; }
-    header { padding-bottom: 13pt; border-bottom: 2px solid #535298; }
+    body { margin: 0 auto; max-width: 46rem; color: #242e31; background: white; font: 10.75pt/1.6 "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; }
+    header { padding-bottom: 10pt; border-bottom: 2px solid #294f69; }
     h1, h2, h3, p { margin: 0; }
-    h1 { font-size: 26pt; color: #172341; }
-    .lead { font-size: 13pt; color: #49498f; margin-top: 4pt; }
-    header a { display: inline-block; margin-top: 5pt; color: #49498f; text-decoration: none; }
-    section { margin-top: 15pt; break-inside: avoid; }
-    h2 { font-size: 14pt; margin-bottom: 6pt; color: #49498f; }
+    h1 { font-size: 27pt; color: #263a45; }
+    .lead { font-size: 13pt; color: #294f69; margin-top: 4pt; }
+    header a { display: inline-block; margin-top: 5pt; color: #294f69; text-decoration: none; }
+    section { margin-top: 13pt; }
+    h2 { font-size: 14.5pt; margin-bottom: 6pt; color: #294f69; }
     h3 { font-size: 11pt; margin-top: 6pt; }
-    ul { margin: 4pt 0 0; padding-left: 17pt; }
-    li { margin-top: 3pt; }
+    article { break-inside: avoid; }
+    h2, h3 { break-after: avoid; }
+    .role { font-weight: 700; margin-bottom: 4pt; }
+    .compact { margin-top: 3pt; }
+    .new-page { break-before: page; }
     @media screen { body { padding: 1.75rem 1rem; } }
   </style>
 </head>
 <body>
   <header>
-    <h1>职业资料简历</h1>
-    <p class="lead">AI 音频评测 · 多模态数据质量管理</p>
-    <a href="https://github.com/2821357590-beep">GitHub：2821357590-beep</a>
+    <h1>任文璇</h1>
+    <p class="lead">AI 多模态评测 · 音视频专项与数据质量管理</p>
+    <a href="https://github.com/2821357590-beep">GitHub · 2821357590-beep</a>
   </header>
   <main>
-    <section><h2>专业背景</h2><p>音乐学背景。将对音色、节奏、力度和声音层次的辨别应用于生成音频的听感评审，结合分项评分和时间码记录形成可复核的评价依据。</p></section>
     <section>
-      <h2>工作方向</h2>
-      <h3>AI 音频与视频评测</h3><p>参与 AI 音频及视频生成效果评测，关注人声、配乐、环境音效、画面表现、时序和内容一致性。</p>
-      <h3>音频 Benchmark</h3><p>参与音频 Benchmark 体系建设，围绕评测维度、测试样本、Prompt 与评分准则组织比较。</p>
-      <h3>多模态 Caption 项目</h3><p>参与 Caption 文本改写与图文一致性审核。项目涉及约 30 万量级的数据，以及与 18 个 BPO 团队和 100 家以上众包团队协作。</p>
-      <h3>数据质量与项目统筹</h3><p>梳理质检规则、分析 Bad Case、协调审核和交付反馈。</p>
+      <h2>教育经历</h2>
+      <p class="role">湖南工业大学 · 音乐学本科 · 2021.09 至 2025.07</p>
+      <p>专业排名前 5%。主修和声、音乐创作、音乐技术运用、曲式与作品分析、音乐美学、即兴伴奏及合唱指挥。</p>
     </section>
-    <section><h2>发展方向</h2><ul><li>完善音频和多模态质量指标，积累可比较的典型样本。</li><li>结合 Vibe Coding 和 AI 工具改进评测记录、复核与结果汇总流程。</li></ul></section>
+    <section>
+      <h2>工作经历</h2>
+      <p class="role">阿里巴巴有限公司 · 评测 · 2025.07 至今</p>
+      <article><h3>Caption 多模态数据标注及质检</h3><p>参与约 30 万量级数据处理，负责网页文本提取、PE 文本优化、Caption 改写、实体提取和图文一致性审核。通过试标、抽检和 Bad Case 归因修订规则，结合 Gemini 辅助核验与人工复核，数据核验准确率稳定在 90% 以上。</p></article>
+      <article><h3>AI 音视频质量评测</h3><p>评估人声、背景音乐、环境音和多声源混合，关注音质、自然度、指令遵循及音画一致性。参与评测规则制定、试标及边界案例复核。</p></article>
+      <article><h3>EvalOps 教育专项 Agent 评测</h3><p>参与小学、初中和高中学段的教育 Agent 与 Benchmark 建设。执行页面和题目特征打标、OCR 手写答案核验及纠错，处理开放作答区等复杂场景。</p></article>
+      <article><h3>ORM 有用性与准确性评测</h3><p>比较同一 Query 对应的 4 个微调版本回答，进行评分、问题标注、理由撰写及偏序排序，复核事实错误、理解偏差、遗漏与逻辑问题。</p></article>
+      <article><h3>视频相关性评测</h3><p>根据 Prompt 判断视频主体、场景、行为和语义是否匹配，参与标准制定、边界案例分析与 Bad Case 复盘。该项目评测准确率稳定在 95% 以上。</p></article>
+    </section>
+    <section class="new-page">
+      <h2>实习与早期经历</h2>
+      <article><h3>北京三快在线科技有限公司 · AI 数据标注</h3><p class="compact">2024.10 至 2025.04</p><p>评估逻辑推理数据的指令遵循与答案正确性，通过多工具和多模型交叉验证，标注准确率稳定超过 95%。参与 20 万以上量级的文生图数据筛选和描述标注，维护规则文档和正反样本库，使用 Coze 辅助标注，并参与 RAG 数据标注、质检及验真。</p></article>
+      <article><h3>音律闪动智能科技有限公司 · AI 产品运营实习生</h3><p class="compact">2023.07 至 2023.09</p><p>跟进「歌歌 AI」小程序运营、功能使用和用户反馈，参与音乐宣发及艺人、外部内容合作。参与宣发的单首歌曲最高有 500 人以上同时在线收听。</p></article>
+      <article><h3>海之韵艺术教育有限公司 · 教师</h3><p class="compact">2022.07 至 2023.03</p><p>累计培养 100 名以上学员，95% 通过艺术特长生认证考试。带队参赛，10 名以上儿童获一等奖；策划系列音乐会，累计 300 名以上儿童参与演出。</p></article>
+    </section>
+    <section><h2>校园经历</h2><p class="role">校园团队 · 主席 · 2021.10 至 2024.07</p><p>带队与株洲市语翔特殊学校联合举办公益演出，组织 30 余次活动，其中大型活动 10 次以上，负责沟通、成员培训及反馈跟进。</p></section>
+    <section><h2>专业技能</h2><p>AI 多模态评测、音视频质量评估、Benchmark 建设、数据标注与质检、Bad Case 归因、项目与团队协作。使用 Gemini 辅助核验，结合 Prompt 优化、Coze 与 Vibe Coding 支持工作流程。</p></section>
+    <section><h2>荣誉与证书</h2><p>教师资格证、普通话二级甲等、优秀学生干部。</p></section>
   </main>
 </body>
 </html>

@@ -14,9 +14,10 @@
 
   for (const scope of document.querySelectorAll("[data-profile-scope]")) {
     const targets = scope.hasAttribute("data-profile-auto") ? scope.querySelectorAll("h2, :scope > p, .field-list dd, .scope-grid dd") : scope.querySelectorAll("[data-field]");
-    const options = [...targets].map((node, index) => {
+    let savedIndex = 0;
+    const options = [...targets].map((node) => {
       const label = node.dataset.field || node.previousElementSibling?.textContent || (node.matches("h2") ? "项目名称" : "简述");
-      const id = `${scope.dataset.profileScope}:${index}`;
+      const id = `${scope.dataset.profileScope}:${node.dataset.fieldId || savedIndex++}`;
       const original = node.textContent.trim();
       if (typeof fields[id] === "string") node.textContent = fields[id];
       return { id, label, original, node };

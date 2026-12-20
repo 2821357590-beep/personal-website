@@ -2,15 +2,24 @@ const educationKey = "personal-website:education:v1";
 const educationEditor = document.querySelector("#education-editor");
 const educationForm = document.querySelector("#education-form");
 const educationStatus = document.querySelector("#education-status");
-const educationFields = ["school", "degree", "major", "start", "graduation"];
-const defaults = Object.fromEntries(educationFields.map((field) => [field, document.getElementById(`${field}-value`).textContent]));
+const educationFields = ["school", "degree", "major", "start", "graduation", "ranking", "courses"];
+const defaults = Object.fromEntries(educationFields.map((field) => [field, document.getElementById(`${field}-value`).textContent.trim()]));
 
 function renderEducation(details) {
   educationFields.forEach((field) => {
-    const value = typeof details?.[field] === "string" ? details[field] : "";
-    educationForm.elements[field].value = value;
-    document.getElementById(`${field}-value`).textContent = value || defaults[field];
+    const stored = typeof details?.[field] === "string" ? details[field].trim() : "";
+    const input = educationForm.elements[field];
+    const display = document.getElementById(`${field}-value`);
+    input.value = stored || defaults[field];
+    if (input.type === "month" && !input.value) input.value = defaults[field];
+    display.textContent = input.value;
+    if (display instanceof HTMLTimeElement) display.dateTime = input.value;
   });
+}
+
+function monthIndex(value) {
+  const [year, month] = value.split("-").map(Number);
+  return year * 12 + month;
 }
 
 try {
@@ -22,7 +31,7 @@ try {
 educationForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const values = Object.fromEntries(educationFields.map((field) => [field, educationForm.elements[field].value.trim()]));
-  if (values.start && values.graduation && educationForm.elements.start.valueAsNumber > educationForm.elements.graduation.valueAsNumber) {
+  if (monthIndex(values.start || defaults.start) > monthIndex(values.graduation || defaults.graduation)) {
     educationStatus.textContent = "毕业时间不能早于入学时间。";
     return;
   }
@@ -32,6 +41,16 @@ educationForm.addEventListener("submit", (event) => {
     educationStatus.textContent = "已保存到当前浏览器。";
   } catch {
     educationStatus.textContent = "当前浏览器无法保存，资料只在本页本次打开时显示。";
+  }
+});
+
+document.querySelector("#education-reset").addEventListener("click", () => {
+  renderEducation(null);
+  try {
+    localStorage.removeItem(educationKey);
+    educationStatus.textContent = "已恢复发布的教育资料。";
+  } catch {
+    educationStatus.textContent = "无法更新本机存储，恢复内容仅在本次打开时显示。";
   }
 });
 

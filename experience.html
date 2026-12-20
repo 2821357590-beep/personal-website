@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8f5ec">
   <meta name="description" content="AI 音频、视频、Caption、Benchmark 与数据质量管理工作经历。">
-  <title>工作经历 · 我的个人网站</title>
+  <title>工作经历 · 任文璇</title>
   <link rel="stylesheet" href="./styles.css">
   <script src="./profile-edit.js" defer></script>
   <script src="./script.js" defer></script>
@@ -25,42 +25,53 @@
     <header class="page-intro" data-profile-scope="work-intro">
       <h1>工作经历</h1>
       <p class="page-lead" data-field="专业方向">AI 多模态评测与数据质量管理</p>
-      <p data-field="经历简介">按五个工作方向整理业务目标、职责和评审方法。项目成果处可补充经确认的交付信息。</p>
+      <p data-field="经历简介">从音乐教学、AI 产品运营和数据标注，走向音视频评测、垂类 Agent Benchmark 与数据质量管理。</p>
     </header>
-    <div class="project-grid experience-grid">
-      <article class="card project-card" data-profile-scope="work-audio" data-profile-auto>
+    <section class="card info-card" data-profile-scope="employment" aria-labelledby="employment-title">
+      <h2 id="employment-title">任职与实习</h2>
+      <ol class="profile-timeline">
+        <li><h3 data-field="当前任职">阿里巴巴有限公司 · 评测</h3><p data-field="当前任职时间">2025.07 至今</p><p data-field="当前任职内容">参与 Caption 数据标注与质检、AI 音视频质量、教育 Agent、模型回答质量和视频相关性评测。</p></li>
+        <li><h3 data-field="数据标注实习单位及岗位">北京三快在线科技有限公司 · AI 数据标注</h3><p data-field="数据标注实习时间">2024.10 至 2025.04</p><p data-field="数据标注实习内容">负责逻辑推理训练数据的指令遵循和答案正确性判定，用多工具和多模型交叉验证，标注准确率稳定超过 95%。参与 20 万以上量级的文生图数据筛选与标注，维护规则文档和正反样本库，并使用 Coze 辅助图像描述。参与 RAG 数据标注、质检及材料验真。</p></li>
+        <li><h3 data-field="产品运营实习单位及岗位">音律闪动智能科技有限公司 · AI 产品运营实习生</h3><p data-field="产品运营实习时间">2023.07 至 2023.09</p><p data-field="产品运营实习内容">跟进「歌歌 AI」小程序的使用数据、用户反馈和功能优化，参与歌曲宣发、艺人和外部内容合作。参与宣发的单首歌曲最高有 500 人以上同时在线收听。</p></li>
+        <li><h3 data-field="教育经历单位及岗位">海之韵艺术教育有限公司 · 教师</h3><p data-field="教育经历任职时间">2022.07 至 2023.03</p><p data-field="教育经历工作内容">累计培养 100 名以上学员，95% 通过艺术特长生认证考试。带队参加肖邦国际音乐节少年儿童钢琴比赛，10 名以上儿童获一等奖；策划系列音乐会，累计 300 名以上儿童参与演出。</p></li>
+      </ol>
+    </section>
+    <section class="profile-path" aria-labelledby="work-projects-title">
+      <div class="section-header"><h2 id="work-projects-title">评测与质检项目</h2></div>
+      <div class="project-grid experience-grid">
+      <article class="card project-card" id="audio-project" tabindex="-1" data-profile-scope="work-audio" data-profile-auto>
         <h2>AI 音频评测</h2>
-        <p>将音乐学背景应用于生成音频的听感评审。</p>
+        <p>AI 音视频质量评测项目，将音乐学背景应用于生成音频的听感判断。</p>
         <details open><summary>查看工作内容</summary>
           <dl class="field-list">
-            <div><dt>公司 / 团队</dt><dd>待补充</dd></div>
-            <div><dt>项目背景</dt><dd>生成音频包含人声、音乐和环境声等不同成分。</dd></div>
-            <div><dt>项目目标</dt><dd>判断生成内容能否满足指令，并指出影响听感的问题。</dd></div>
-            <div><dt>我的职责</dt><dd>参与音频生成效果评测与问题分析。</dd></div>
-            <div><dt>核心工作内容</dt><dd>关注人声清晰度、背景音乐、环境音效和音频指令匹配程度。</dd></div>
-            <div><dt>业务难点</dt><dd>主观听感和可复核的质量缺陷容易混在一起。</dd></div>
-            <div><dt>解决方案</dt><dd>建议按声音成分分项评分，并记录问题的时间点和听感依据。</dd></div>
-            <div><dt>项目成果</dt><dd>待补充可公开的评测范围与交付成果。</dd></div>
+            <div><dt>公司 / 团队</dt><dd>阿里巴巴有限公司</dd></div>
+            <div><dt>项目背景</dt><dd>生成内容包含人声、背景音乐、环境音及多声源混合等场景。</dd></div>
+            <div><dt>项目目标</dt><dd>评估基础音质、声音自然度、指令遵循、音画一致性和生成质量。</dd></div>
+            <div><dt>我的职责</dt><dd>参与多维度评测、评测规则制定和试标验证。</dd></div>
+            <div><dt>核心工作内容</dt><dd>分析不同声音成分，逐项评分；抽检数据、复核结果并归因 Bad Case。</dd></div>
+            <div><dt>业务难点</dt><dd>主观判断差异、边界案例和复杂声音场景可能造成评分不一致。</dd></div>
+            <div><dt>解决方案</dt><dd>专项分析疑难和争议样本，明确评分依据和问题判定标准。</dd></div>
+            <div><dt>项目成果</dt><dd>形成从问题发现、错误归因到规则修正的反馈流程，支持评测数据质量和项目交付。</dd></div>
           </dl>
         </details>
       </article>
-      <article class="card project-card" data-profile-scope="work-video" data-profile-auto>
+      <article class="card project-card" id="video-project" tabindex="-1" data-profile-scope="work-video" data-profile-auto>
         <h2>AI 视频评测</h2>
-        <p>结合画面、时间顺序和声音评价生成视频。</p>
+        <p>按 Prompt 的核心诉求评估视频主体、场景、行为及语义是否匹配。</p>
         <details><summary>查看工作内容</summary>
           <dl class="field-list">
-            <div><dt>公司 / 团队</dt><dd>待补充</dd></div>
-            <div><dt>项目背景</dt><dd>视频生成质量同时涉及视觉表现与跨帧一致性。</dd></div>
-            <div><dt>项目目标</dt><dd>识别与指令不符的片段、视觉缺陷和时序问题。</dd></div>
-            <div><dt>我的职责</dt><dd>参与 AI 视频生成效果评测。</dd></div>
-            <div><dt>核心工作内容</dt><dd>评估画面质量、内容一致性、时序连贯性和音画匹配。</dd></div>
-            <div><dt>业务难点</dt><dd>部分缺陷只出现于特定帧或镜头切换。</dd></div>
-            <div><dt>解决方案</dt><dd>建议结合关键帧、时间码和前后片段记录复核证据。</dd></div>
-            <div><dt>项目成果</dt><dd>待补充可公开的案例及评测成果。</dd></div>
+            <div><dt>公司 / 团队</dt><dd>阿里巴巴有限公司</dd></div>
+            <div><dt>项目背景</dt><dd>视频相关性项目需要根据不同 Prompt 的需求判断内容匹配程度。</dd></div>
+            <div><dt>项目目标</dt><dd>明确需求理解和视频相关性的评分标准。</dd></div>
+            <div><dt>我的职责</dt><dd>执行相关性评分，参与标准制定和边界案例分析。</dd></div>
+            <div><dt>核心工作内容</dt><dd>核对主体、场景、行为和语义信息，开展问题分类、质量抽检和结果复核。</dd></div>
+            <div><dt>业务难点</dt><dd>同一需求在不同视频中有不同表达，边界样本容易出现评分偏差。</dd></div>
+            <div><dt>解决方案</dt><dd>通过 Bad Case 复盘定位需求理解和评分执行偏差，统一评测口径。</dd></div>
+            <div><dt>项目成果</dt><dd>视频相关性项目的评测准确率稳定在 95% 以上。</dd></div>
           </dl>
         </details>
       </article>
-      <article class="card project-card experience-caption" data-profile-scope="work-caption" data-profile-auto>
+      <article class="card project-card experience-caption" id="caption-project" tabindex="-1" data-profile-scope="work-caption" data-profile-auto>
         <h2>多模态 Caption 项目</h2>
         <dl class="scope-grid" aria-label="Caption 项目协作范围">
           <div><dt>数据规模</dt><dd>约 30 万</dd></div>
@@ -69,50 +80,57 @@
         </dl>
         <details><summary>查看工作内容</summary>
           <dl class="field-list">
-            <div><dt>公司 / 团队</dt><dd>待补充</dd></div>
-            <div><dt>项目背景</dt><dd>多模态数据需要与图像内容相符、表述清楚的 Caption。</dd></div>
-            <div><dt>项目目标</dt><dd>统一改写与审核口径，提高图文匹配的可复核性。</dd></div>
-            <div><dt>我的职责</dt><dd>Caption 文本改写、图文一致性审核，以及 BPO 和众包团队协作。</dd></div>
-            <div><dt>核心工作内容</dt><dd>检查主体、属性和关系描述是否有图像依据，并整理歧义与偏差案例。</dd></div>
-            <div><dt>业务难点</dt><dd>在约 30 万量级的数据任务中，多团队对描述粒度和边界案例的理解可能不同。</dd></div>
-            <div><dt>解决方案</dt><dd>可使用共同的审核规则和边界案例来校准口径，并用反馈记录跟踪争议。</dd></div>
-            <div><dt>项目成果</dt><dd>已知的范围为约 30 万量级数据，以及与 18 个 BPO 团队、100 家以上众包团队协作。交付和质量指标待补充。</dd></div>
+            <div><dt>公司 / 团队</dt><dd>阿里巴巴有限公司</dd></div>
+            <div><dt>项目背景</dt><dd>参与约 30 万量级的 Caption 多模态数据处理。</dd></div>
+            <div><dt>项目目标</dt><dd>提高图文一致性和信息可靠性，支持规模化数据交付。</dd></div>
+            <div><dt>我的职责</dt><dd>数据标注与质检、Caption 改写、实体提取，以及 BPO 和众包团队协作。</dd></div>
+            <div><dt>核心工作内容</dt><dd>提取 Web Text 信息并优化 PE 文本，结合图像和相同或相似的网页文本，完成视觉描述分类、文本改写和实体列表提取。</dd></div>
+            <div><dt>业务难点</dt><dd>区分图文不一致、实体错误、不当采信和模型幻觉。</dd></div>
+            <div><dt>解决方案</dt><dd>结合试标、疑难案例拆解、抽检和错误归因修订规范，引入 Gemini 辅助核验并由人工复核。</dd></div>
+            <div><dt>项目成果</dt><dd>数据核验准确率稳定在 90% 以上，支持规模化交付。</dd></div>
           </dl>
         </details>
       </article>
-      <article class="card project-card" data-profile-scope="work-benchmark" data-profile-auto>
+      <article class="card project-card" id="benchmark-project" tabindex="-1" data-profile-scope="work-benchmark" data-profile-auto>
         <h2>AI Benchmark 体系建设</h2>
-        <p>通过一致的测试条件比较音频模型表现。</p>
+        <p>参与音频与教育专项 Agent Benchmark，开展模型能力评估。</p>
         <details><summary>查看工作内容</summary>
           <dl class="field-list">
-            <div><dt>公司 / 团队</dt><dd>待补充</dd></div>
-            <div><dt>项目背景</dt><dd>模型或版本的对比需要统一的任务和评分口径。</dd></div>
-            <div><dt>项目目标</dt><dd>建立可重复、可解释的音频评测框架。</dd></div>
-            <div><dt>我的职责</dt><dd>参与音频 Benchmark 体系建设。</dd></div>
-            <div><dt>核心工作内容</dt><dd>围绕评测维度、测试样本、Prompt 和评分标准组织对比。</dd></div>
-            <div><dt>业务难点</dt><dd>测试集覆盖和评分标准的差异会影响对比解释。</dd></div>
-            <div><dt>解决方案</dt><dd>建议记录测试集和评分标准版本，在相同条件下解读结果。</dd></div>
-            <div><dt>项目成果</dt><dd>待补充可公开的 Benchmark 交付物与应用情况。</dd></div>
+            <div><dt>公司 / 团队</dt><dd>阿里巴巴有限公司</dd></div>
+            <div><dt>项目背景</dt><dd>EvalOps 教育专项覆盖小学、初中和高中学段的 Agent 评测。</dd></div>
+            <div><dt>项目目标</dt><dd>针对页面有效性、试卷版面理解、题目特征和 OCR 手写识别建立评测数据。</dd></div>
+            <div><dt>我的职责</dt><dd>参与教育 Agent 评测和 Benchmark 数据建设，并参与音频专项 Benchmark。</dd></div>
+            <div><dt>核心工作内容</dt><dd>完成页面及题目特征打标、手写答案核验和错误纠正。</dd></div>
+            <div><dt>业务难点</dt><dd>作答出格、开放作答区和大面积手写等场景易产生争议。</dd></div>
+            <div><dt>解决方案</dt><dd>按场景应用规则，区分模型输出异常和边界争议案例。</dd></div>
+            <div><dt>项目成果</dt><dd>为教育垂类模型的能力评估与优化提供数据支持。</dd></div>
           </dl>
         </details>
       </article>
       <article class="card project-card" data-profile-scope="work-quality" data-profile-auto>
         <h2>数据质量管理及项目统筹</h2>
-        <p>通过质检和案例复盘衔接审核与项目协作。</p>
+        <p>ORM 有用性与准确性双维度项目，比较同一 Query 下不同微调版本的回答。</p>
         <details><summary>查看工作内容</summary>
           <dl class="field-list">
-            <div><dt>公司 / 团队</dt><dd>待补充</dd></div>
-            <div><dt>项目背景</dt><dd>数据交付需要统一的审核要求与问题反馈方式。</dd></div>
-            <div><dt>项目目标</dt><dd>及时识别质量偏差，并让问题可以复核和追踪。</dd></div>
-            <div><dt>我的职责</dt><dd>数据质量管理、Bad Case 分析和项目统筹。</dd></div>
-            <div><dt>核心工作内容</dt><dd>归类质量问题、协调审核及交付反馈、整理需要复核的案例。</dd></div>
-            <div><dt>业务难点</dt><dd>进度、审核深度和团队间规则一致性需要协调。</dd></div>
-            <div><dt>解决方案</dt><dd>建议按问题类型和批次记录复核结论，并明确后续处理负责人。</dd></div>
-            <div><dt>项目成果</dt><dd>待补充可公开的质检记录及项目成果。</dd></div>
+            <div><dt>公司 / 团队</dt><dd>阿里巴巴有限公司</dd></div>
+            <div><dt>项目背景</dt><dd>评估同一 Query 对应的 4 个微调版本回答。</dd></div>
+            <div><dt>项目目标</dt><dd>从有用性和准确性判断回答质量，明确版本之间的差异。</dd></div>
+            <div><dt>我的职责</dt><dd>评分、问题标签标注、撰写评分理由，进行偏序排序和差异力度标注。</dd></div>
+            <div><dt>核心工作内容</dt><dd>识别事实错误、需求理解偏差、信息遗漏和逻辑问题。</dd></div>
+            <div><dt>业务难点</dt><dd>同一题目的多个回答各有优劣，需要给出一致且可复核的差异判断。</dd></div>
+            <div><dt>解决方案</dt><dd>分析疑难案例并复核评分及排序，校准标签和评分口径。</dd></div>
+            <div><dt>项目成果</dt><dd>统一评审口径，提升模型回答质量评测结果的一致性。</dd></div>
           </dl>
         </details>
       </article>
-    </div>
+      </div>
+    </section>
+    <section class="card info-card profile-path" data-profile-scope="campus" aria-labelledby="campus-title">
+      <h2 id="campus-title">校园经历</h2>
+      <ol class="profile-timeline">
+        <li><h3 data-field="校园岗位">校园团队 · 主席</h3><p data-field="校园任职时间">2021.10 至 2024.07</p><p data-field="校园活动经历">带队与株洲市语翔特殊学校联合举办公益演出。任职期间组织 30 余次活动，其中大型活动 10 次以上，负责沟通、成员培训与反馈跟进。</p></li>
+      </ol>
+    </section>
   </main>
   <footer class="site-footer"><div class="shell footer-inner"><span>工作经历</span><a href="./about.html">返回个人介绍</a></div></footer>
 </body>
