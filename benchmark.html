@@ -29,10 +29,12 @@
     <div class="lab-grid lab-columns">
       <section class="card lab-card" id="benchmark-catalog" aria-labelledby="bench-settings-title">
         <h2 id="bench-settings-title">评测设置</h2>
-        <div class="form-stack"><label>管理类型<select id="bench-catalog-kind"><option value="dimension">评测维度</option><option value="test_set">测试集</option><option value="prompt">Prompt</option><option value="rubric">评分标准</option></select></label></div>
+        <div class="form-stack"><label>管理类型<select id="bench-catalog-kind"><option value="dimension">一级指标</option><option value="submetric">二级指标</option><option value="test_set">测试集</option><option value="test_version">测试集版本</option><option value="prompt">Prompt</option><option value="rubric">评分标准</option></select></label></div>
         <form id="bench-catalog-form" class="form-stack">
           <label>名称或版本<input name="name" type="text" maxlength="120" required></label>
           <label id="bench-detail-label"><span>维度说明</span><textarea name="detail" rows="3" maxlength="4000"></textarea></label>
+          <label id="bench-parent-label" hidden><span>归属</span><select name="parent" disabled></select></label>
+          <label id="bench-weight-label" hidden>指标权重（0–100）<input name="weight" type="number" min="0" max="100" step="any" value="1" disabled></label>
           <div class="lab-actions"><button class="button button-primary" type="submit" id="bench-catalog-save">添加设置</button><button class="button button-secondary" type="button" id="bench-catalog-cancel" hidden>取消编辑</button></div>
         </form>
         <p class="status" id="bench-catalog-status" role="status"></p>
@@ -42,14 +44,23 @@
       </section>
       <section class="card lab-card" id="benchmark-compare" aria-labelledby="bench-models-title">
         <h2 id="bench-models-title">模型对比</h2>
-        <p class="help">固定维度、测试集、Prompt 与评分标准后比较。图表显示每个模型的人工平均分和记录数。</p>
+        <p class="help">在相同测试集、版本、Prompt 和评分标准下比较。只汇总各模型共同覆盖的有效指标。</p>
+        <label class="lab-check"><input type="checkbox" id="bench-cross"> 跨一级指标加权比较</label>
         <div class="filter-row" id="bench-conditions">
           <label>维度<select data-condition="dimension"></select></label>
           <label>测试集<select data-condition="test_set"></select></label>
+          <label>测试集版本<select data-condition="test_version"></select></label>
           <label>Prompt<select data-condition="prompt"></select></label>
           <label>评分标准<select data-condition="rubric"></select></label>
         </div>
         <div id="bench-chart"></div>
+        <section class="radar-panel" aria-labelledby="bench-radar-title">
+          <h3 id="bench-radar-title">指标雷达图</h3>
+          <p class="help" id="bench-radar-note">至少需要 3 个共同指标。</p>
+          <canvas id="bench-radar" role="img" aria-label="共同指标雷达图" hidden></canvas>
+          <ul id="bench-radar-legend" class="lab-list"></ul>
+        </section>
+        <section class="radar-panel" aria-labelledby="bench-causes-title"><h3 id="bench-causes-title">Bad Case 归因</h3><div id="bench-causes"></div></section>
         <div class="lab-actions"><button class="button button-primary" id="bench-generate" type="button" disabled>生成 Benchmark 报告</button><button class="button button-secondary" id="bench-download" type="button" disabled>下载 TXT</button></div>
         <pre id="bench-report" class="report" hidden></pre>
       </section>
@@ -61,17 +72,19 @@
         <form id="bench-record-form" class="form-stack">
           <div class="filter-row"><label>记录编号<input name="id" maxlength="120" required></label><label>模型或版本<input name="model" maxlength="120" required></label></div>
           <div class="filter-row"><label>维度<select name="dimension" required></select></label><label>测试集<select name="test_set" required></select></label></div>
+          <div class="filter-row"><label>二级指标<select name="submetric"></select></label><label>测试集版本<select name="test_version"></select></label></div>
           <div class="filter-row"><label>Prompt<select name="prompt" required></select></label><label>评分标准<select name="rubric" required></select></label></div>
           <div class="filter-row"><label>人工评分（0–5）<input name="score" type="number" min="0" max="5" step="any" required></label><label>案例分类<select name="case_type"><option value="">未分类</option><option value="good">Good Case</option><option value="bad">Bad Case</option></select></label></div>
           <label>样本编号（选填）<input name="sample_id" maxlength="120"></label>
           <label>评审备注<textarea name="notes" rows="3" maxlength="4000"></textarea></label>
+          <label>Bad Case 归因（人工填写）<input name="root_cause" maxlength="120" placeholder="例如任务理解偏差、数据覆盖不足"></label>
           <div class="lab-actions"><button class="button button-primary" id="bench-record-save" type="submit">添加记录</button><button class="button button-secondary" id="bench-record-cancel" type="button" hidden>取消编辑</button></div>
         </form>
         <p class="status" id="bench-record-status" role="status"></p>
       </section>
       <section class="card lab-card" aria-labelledby="bench-cases-title">
         <h2 id="bench-cases-title">评测记录与案例</h2>
-        <div class="filter-row"><label>案例分类<select id="bench-case-filter"><option value="all">全部记录</option><option value="good">Good Case</option><option value="bad">Bad Case</option><option value="">未分类</option></select></label><label>搜索<input id="bench-search" type="search" maxlength="120" placeholder="模型、样本编号或备注"></label></div>
+        <div class="filter-row"><label>案例分类<select id="bench-case-filter"><option value="all">全部记录</option><option value="good">Good Case</option><option value="bad">Bad Case</option><option value="">未分类</option></select></label><label>搜索<input id="bench-search" type="search" maxlength="120" placeholder="模型、编号、备注或归因"></label><label>排序<select id="bench-sort"><option value="original">记录顺序</option><option value="score">分数从高到低</option></select></label></div>
         <div class="scroll-table" tabindex="0" role="region" aria-label="评测记录表格"><table class="lab-table"><thead><tr><th scope="col">记录 / 模型</th><th scope="col">评分 / 案例</th><th scope="col">操作</th></tr></thead><tbody id="bench-records"></tbody></table></div>
         <div class="lab-actions"><button class="button button-secondary" type="button" id="bench-record-prev" disabled>上一页</button><button class="button button-secondary" type="button" id="bench-record-next" disabled>下一页</button><span id="bench-record-page" role="status"></span></div>
       </section>

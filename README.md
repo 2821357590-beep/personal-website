@@ -49,6 +49,8 @@
 
 Benchmark CSV 必填列为 `id`、`model`、`dimension`、`test_set`、`prompt`、`rubric`、`score`。可选列为 `sample_id`、`case_type`（`good`、`bad` 或空白）、`notes`、`source`（示例填写 `Demo`）、`dimension_detail`、`test_set_detail`、`prompt_text`、`rubric_detail`。可导入最多 2 MB、10,000 条记录。成功导入会替换原评分记录并补充相关设置，同名设置出现冲突说明时会拒绝导入。导出 CSV 包含评分记录和它们所引用的设置，未引用的设置仍保存在当前浏览器。模型图表固定四项评测条件，显示平均分与样本条数，报告还会汇总该条件下的 Good/Bad Case。
 
+可选的新列为 `submetric`、`submetric_detail`、`submetric_weight`、`dimension_weight`、`test_version`、`test_version_detail` 和 `root_cause`。二级指标和版本名称在各自类型中应唯一，并归属于一个一级指标或测试集。未标版本的数据单独比较。模型横比先取共同覆盖指标的各自均分，再按二级和一级权重汇总；共同二级指标存在时，同一父项的汇总记录不重复计入。权重 0 不参与计算，至少 3 个共同有效指标时可生成雷达图。Bad Case 归因由录入者填写，图表与报告仅统计标签为 Bad Case 的记录。既有 CSV 和本机记录仍可使用，缺省权重为 1。
+
 「AI 评测工具箱」提供可配置的多维加权评分计算器和本机 Bad Case 分类记录。Prompt 管理、质量报告、音频评测和视频 A/B 功能可从同一个工具箱打开，直接使用对应的工作台。
 
 ## 本机数据与公开部署

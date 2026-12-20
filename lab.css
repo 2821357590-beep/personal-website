@@ -82,6 +82,12 @@
 .calculator-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(3.6rem, 4.75rem) minmax(3.6rem, 4.75rem) auto; align-items: end; gap: .45rem; }
 .calculator-row .button { padding-inline: .6rem; }
 .tool-case-table { max-height: 24rem; overflow: auto; }
+.lab-card .lab-check { display: flex; align-items: center; gap: .5rem; margin-top: .55rem; }
+.lab-card input[type="checkbox"] { min-height: 0; accent-color: #aab9ff; }
+.radar-panel { margin-top: 1.1rem; padding-top: .8rem; border-top: 1px solid var(--line); }
+.radar-panel canvas { display: block; width: 100%; height: clamp(12rem, 24vw, 18rem); margin-top: .55rem; border-radius: .55rem; background: #0c1224; }
+.radar-panel .lab-list { list-style: none; padding-left: 0; }
+.radar-panel li { overflow-wrap: anywhere; }
 
 @media (max-width: 51rem) {
   .lab-grid { grid-template-columns: minmax(0, 1fr); }
