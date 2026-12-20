@@ -306,6 +306,18 @@ h3 { font-size: 1.18rem; }
   font: inherit;
 }
 .form-status:not(:empty) { margin-top: .55rem; color: #c4cdff; }
+.profile-links { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; margin-block: .85rem 0; }
+.profile-path { margin-top: 1rem; }
+.profile-timeline { list-style: none; margin: .85rem 0; padding: 0 0 0 1.2rem; border-left: 1px solid #4b5688; }
+.profile-timeline li { position: relative; padding: .25rem 0 .85rem; }
+.profile-timeline li:last-child { padding-bottom: .2rem; }
+.profile-timeline li::before { content: ""; position: absolute; left: -1.48rem; top: .6rem; width: .5rem; height: .5rem; border-radius: 50%; background: #acb5ff; }
+.profile-timeline h3 { font-size: 1rem; }
+.profile-timeline p { margin-top: .3rem; color: var(--muted); }
+.resume-local { margin-top: .8rem; }
+.form-stack :is(select, textarea) { width: 100%; min-width: 0; padding: .5rem .65rem; border: 1px solid #4a567e; border-radius: .55rem; background: #0d1428; color: var(--text); font: inherit; }
+.form-stack textarea { resize: vertical; }
+.profile-fields .form-stack { margin-bottom: .6rem; }
 button.button { cursor: pointer; font: inherit; font-weight: 650; }
 
 @media (max-width: 52rem) {

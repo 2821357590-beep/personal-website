@@ -11,6 +11,7 @@
 | `script.js` | 管理手机菜单的展开和关闭、导航位置提示以及项目分类筛选。 |
 | `about.html`、`about.js` | 个人介绍、专业能力和教育资料。本机教育编辑器可保存学校、学历和毕业时间。 |
 | `experience.html` | 用五张工作经历卡片记录各方向的业务背景、职责与方法。 |
+| `profile-edit.js`、`resume.html`、`resume.pdf` | 逐字段本机编辑、可维护的简历排版源文件和可下载的站点 PDF。 |
 | `audio-lab.html`、`audio-lab.js` | 本地音频播放器、波形、带权人工评分、时间点记录及 CSV 导出。 |
 | `video-lab.html`、`video-lab.js` | 双视频对比、共同进度、关键帧记录、人工评分和报告导出。 |
 | `quality.html`、`quality.js` | 数据质量仪表盘、批次趋势、Bad Case 库、CSV 导入和质量报告。 |
@@ -55,6 +56,8 @@ Benchmark CSV 必填列为 `id`、`model`、`dimension`、`test_set`、`prompt`�
 ## 补充个人内容
 
 - 在「关于我」页面展开「编辑本机教育资料」，可试填学校、学历和毕业时间。填写只保存在当前浏览器。若要公开这些信息，将确认后的文字更新到 `about.html` 中的 `school-value`、`degree-value` 和 `graduation-value`。
+- 简介、核心技能、发展路径和工作经历可通过各卡片的「编辑此处资料（本机）」逐字段保存或恢复。本机修改不会更改 GitHub 上的默认内容。教育时间轴可分别填写入学和毕业月份。公司、学校和未确认日期的公开默认值留待补充。
+- `resume.pdf` 采用已确认的职业资料。更新公开 PDF 时，修改 `resume.html` 后用浏览器按 A4 打印为 PDF，再替换 `resume.pdf`。选择的个人 PDF 只在当前页面会话生成下载链接。
 - 在 `experience.html` 中填写经确认的工作成果。约 30 万量级的数据、18 个 BPO 团队和 100 家以上众包团队是 Caption 项目的协作范围。
 - 在 `project-list` 中补充实际项目。现有卡片的 `data-category` 与筛选按钮对应。`media` 代表音频或视频，`data` 代表数据或基准。
 - 准备好公开邮箱后，可将 `index.html` 中的「邮箱待公开」替换为 `mailto:` 链接。

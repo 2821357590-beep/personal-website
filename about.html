@@ -8,6 +8,7 @@
   <title>关于我 · 我的个人网站</title>
   <link rel="stylesheet" href="./styles.css">
   <script src="./about.js" defer></script>
+  <script src="./profile-edit.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#content">跳到正文</a>
@@ -20,20 +21,21 @@
     </div>
   </header>
   <main class="shell sub-page" id="content" tabindex="-1">
-    <header class="page-intro">
+    <header class="page-intro" data-profile-scope="intro">
       <h1>关于我</h1>
-      <p class="page-lead">音乐学专业背景，关注 AI 音频评测与多模态数据质量管理。</p>
-      <p>我的工作涉及大模型和多模态数据评测，包括 AI 音频与视频生成效果、音频 Benchmark、Caption 文本改写和图文一致性审核，也涵盖数据质检、Bad Case 分析和跨团队项目协作。</p>
+      <p class="page-lead" data-field="职业定位">音乐学专业背景，关注 AI 音频评测与多模态数据质量管理。</p>
+      <p data-field="个人简介">我把音乐学习中对音色、节奏、力度和声音层次的辨别应用到 AI 音频评测。通过分项评分和时间码记录，把主观听感转化为可复核的评价依据。</p>
+      <div class="profile-links"><a class="button button-primary" href="./resume.pdf" download>下载简历 PDF</a><a class="button button-secondary" href="./experience.html">查看工作经历</a></div>
     </header>
 
     <div class="profile-grid">
       <section class="card info-card" aria-labelledby="education-title">
         <h2 id="education-title">教育背景</h2>
+        <ol class="profile-timeline"><li><h3>专业学习</h3><p id="start-value">入学时间待补充</p></li><li><h3>毕业</h3><p id="graduation-value">毕业时间待补充</p></li></ol>
         <dl class="field-list">
-          <div><dt>专业</dt><dd>音乐学</dd></div>
+          <div><dt>专业</dt><dd id="major-value">音乐学</dd></div>
           <div><dt>学校名称</dt><dd id="school-value">待补充</dd></div>
           <div><dt>学历</dt><dd id="degree-value">待补充</dd></div>
-          <div><dt>毕业时间</dt><dd id="graduation-value">待补充</dd></div>
         </dl>
         <details class="profile-editor" id="education-editor" hidden>
           <summary>编辑本机教育资料</summary>
@@ -41,24 +43,41 @@
             <p>保存后仅在当前浏览器显示。清空相应字段后保存，可恢复待补充状态。</p>
             <label>学校名称<input name="school" maxlength="100" autocomplete="off"></label>
             <label>学历<input name="degree" maxlength="60" autocomplete="off"></label>
+            <label>专业<input name="major" maxlength="100" autocomplete="off" placeholder="音乐学"></label>
+            <label>入学时间<input name="start" type="month"></label>
             <label>毕业时间<input name="graduation" type="month"></label>
             <div><button class="button button-secondary" type="submit">保存到本机</button></div>
           </form>
         </details>
         <p class="form-status" id="education-status" role="status"></p>
       </section>
-      <section class="card info-card" aria-labelledby="skills-title">
-        <h2 id="skills-title">专业能力</h2>
+      <section class="card info-card" aria-labelledby="skills-title" data-profile-scope="skills">
+        <h2 id="skills-title">核心技能</h2>
         <dl class="field-list skills-list">
-          <div><dt>AI 生成效果评测</dt><dd>评估 AI 音频与视频生成效果，梳理样本中的人声、声音环境、画面和时序问题。</dd></div>
-          <div><dt>Benchmark 体系建设</dt><dd>围绕音频任务建设评测维度、测试集与评分标准。</dd></div>
-          <div><dt>多模态 Caption 与数据质检</dt><dd>Caption 文本改写、图文一致性审核、质量问题分类和 Bad Case 分析。</dd></div>
-          <div><dt>项目协作</dt><dd>项目管理，以及与 BPO 和众包团队的交付协作。</dd></div>
-          <div><dt>Vibe Coding 与 AI 工具</dt><dd>使用 AI 工具辅助原型开发与评测工作流程。</dd></div>
+          <div><dt data-field="技能一名称">AI 生成效果评测</dt><dd data-field="技能一说明">评估人声、音乐、声音环境、画面和时序表现，记录可复核的问题片段。</dd></div>
+          <div><dt data-field="技能二名称">Benchmark 体系建设</dt><dd data-field="技能二说明">围绕音频任务建设评测维度、测试集与评分标准。</dd></div>
+          <div><dt data-field="技能三名称">多模态 Caption 与数据质检</dt><dd data-field="技能三说明">Caption 文本改写、图文一致性审核、质量问题分类和 Bad Case 分析。</dd></div>
+          <div><dt data-field="技能四名称">项目协作</dt><dd data-field="技能四说明">项目管理，以及与 BPO 和众包团队的交付协作。</dd></div>
+          <div><dt data-field="技能五名称">Vibe Coding 与 AI 工具</dt><dd data-field="技能五说明">使用 AI 工具辅助原型开发与评测工作流程。</dd></div>
         </dl>
         <a class="text-link" href="./experience.html">查看工作经历</a>
       </section>
     </div>
+    <section class="card info-card profile-path" aria-labelledby="path-title" data-profile-scope="career">
+      <h2 id="path-title">职业发展路径</h2>
+      <ol class="profile-timeline">
+        <li><h3 data-field="路径一标题">音乐学与声音理解</h3><p data-field="路径一说明">以音乐结构、听感判断和声音表达为专业基础。</p></li>
+        <li><h3 data-field="路径二标题">AI 音频与多模态评测</h3><p data-field="路径二说明">从声音细节延伸到音频、视频、Caption 评审和质量管理。</p></li>
+        <li><h3 data-field="路径三标题">发展方向：评测体系与质量流程</h3><p data-field="路径三说明">完善指标、测试集和评分标准，推动评审口径、案例分析及交付协作可追踪。</p></li>
+      </ol>
+    </section>
+    <section class="card info-card profile-path" aria-labelledby="resume-title">
+      <h2 id="resume-title">简历文件</h2>
+      <p>站点简历根据已确认资料整理。也可以选择自己的 PDF，仅在当前浏览器会话下载。</p>
+      <div class="form-stack resume-local"><label>选择本机简历 PDF（最多 5 MB）<input id="resume-file" type="file" accept=".pdf,application/pdf"></label></div>
+      <div class="profile-links"><a id="resume-local-link" class="button button-secondary" hidden download>下载本机简历</a><a class="text-link" href="./resume.pdf" download>下载站点简历</a></div>
+      <p class="form-status" id="resume-status" role="status"></p>
+    </section>
   </main>
   <footer class="site-footer"><div class="shell footer-inner"><span>关于我</span><a href="./index.html">返回首页</a></div></footer>
 </body>
