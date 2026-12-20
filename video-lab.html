@@ -37,7 +37,7 @@
       <div class="sync-bar">
         <label><input type="checkbox" id="sync-enabled" disabled> 同步播放进度</label>
         <div id="sync-controls" hidden>
-          <div class="lab-actions"><button class="button button-secondary" type="button" id="sync-play">播放两段</button><output id="sync-time">00:00.000</output></div>
+          <div class="lab-actions"><button class="button button-secondary" type="button" id="sync-play">播放两段</button><button class="button button-secondary" type="button" id="video-pair-frame">截取同一时间点</button><output id="sync-time">00:00.000</output></div>
           <input type="range" id="sync-position" min="0" max="1" step=".01" value="0" aria-label="两段视频共同进度">
           <p class="help">同步时使用共同进度，播放到较短视频结束。声音来自视频 A，关闭同步后可单独试听 B。</p>
         </div>
@@ -49,7 +49,7 @@
         <section class="card lab-card" aria-labelledby="frames-title">
           <h2 id="frames-title">关键帧与记录</h2>
           <div class="form-stack"><label>下一帧备注<input id="frame-note" type="text" maxlength="160" placeholder="可选，例如画面抖动或主体变化"></label></div>
-          <p class="help">截图可在本次会话下载，时间码、文件名和备注可随报告导出。</p>
+          <p class="help">同步开启时可生成同时间点的 A/B 拼图。截图可在本次会话下载，时间码、文件名和备注可随报告导出。</p>
           <p class="status" id="frame-status" role="status"></p>
           <div class="frame-list" id="frame-list"></div>
         </section>
@@ -66,6 +66,10 @@
         <form class="form-stack" id="video-form">
           <div class="lab-stack" id="video-ratings"></div>
           <label>镜头语言与音画一致性说明<textarea name="notes" rows="4" maxlength="4000" placeholder="补充评分依据、问题出现时间和对比结论"></textarea></label>
+          <label>镜头语言对比<textarea name="camera" rows="3" maxlength="2000" placeholder="构图、景别、运镜、剪辑节奏及关键时间点"></textarea></label>
+          <label>A 的优劣及原因<textarea name="reasonA" rows="3" maxlength="2000"></textarea></label>
+          <label>B 的优劣及原因<textarea name="reasonB" rows="3" maxlength="2000"></textarea></label>
+          <label>综合评价<textarea name="conclusion" rows="3" maxlength="3000" placeholder="结合任务目标说明优势、差异和适用场景"></textarea></label>
           <p class="status" id="video-save-status" role="status">评分与说明仅保存到本机。</p>
         </form>
       </section>

@@ -1,9 +1,10 @@
 (() => {
-  const dimensions = ["指令遵循", "画面质量", "内容一致性", "时序连贯性", "镜头语言", "音画一致性"];
+  const dimensions = ["指令遵循", "画面质量", "内容一致性", "时序连贯性", "镜头语言", "音画一致性", "服化道美感", "人物表演生动性", "配乐及音效"];
   const select = (id) => document.getElementById(id);
   const sync = select("sync-enabled");
   const syncControls = select("sync-controls");
   const play = select("sync-play");
+  const pairButton = select("video-pair-frame");
   const position = select("sync-position");
   const syncStatus = select("video-sync-status");
   const form = select("video-form");
@@ -14,6 +15,7 @@
   const report = select("video-report");
   const reportStatus = select("video-report-status");
   const textButton = select("video-text");
+  const reviewFields = new Map([["notes", "评价说明"], ["camera", "镜头语言对比"], ["reasonA", "A 的优劣及原因"], ["reasonB", "B 的优劣及原因"], ["conclusion", "综合评价"]]);
   const clips = [...document.querySelectorAll("[data-video]")].map((slot) => ({
     side: slot.dataset.video,
     input: slot.querySelector("input"),
@@ -130,7 +132,7 @@
         const link = document.createElement("a");
         link.className = "button button-secondary";
         link.href = source;
-        link.download = `frame-${frame.side}-${frame.time.replaceAll(":", "-")}.jpg`;
+        link.download = `frame-${frame.side.replaceAll("/", "-")}-${frame.time.replaceAll(":", "-")}.jpg`;
         link.textContent = "下载截图";
         actions.append(link);
       }
@@ -161,19 +163,80 @@
     const canvas = document.createElement("canvas");
     canvas.width = Math.min(960, video.videoWidth);
     canvas.height = Math.max(1, Math.round(video.videoHeight * canvas.width / video.videoWidth));
-    const frame = { id: `${Date.now()}-${performance.now()}`, side: clip.side, time: Lab.timecode(video.currentTime), name: clip.name, note: frameNote.value.trim() };
-    canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
     clip.capture.disabled = true;
-    canvas.toBlob((blob) => {
-      clip.capture.disabled = !clip.ready;
-      if (!blob || frames.length >= 30) { frameStatus.textContent = "未能保存截图，请重试或清理旧记录。"; return; }
-      imageUrls.set(frame.id, URL.createObjectURL(blob));
-      frames = [...frames, frame];
-      frameStatus.textContent = `已记录视频 ${frame.side} 的 ${frame.time}。`;
-      if (frameNote.value.trim() === frame.note) frameNote.value = "";
-      saveFrames();
-    }, "image/jpeg", .86);
+    const frame = frameData(clip.side, video.currentTime, clip.name);
+    canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+    saveImage(canvas, frame).finally(() => { clip.capture.disabled = !clip.ready; });
   }
+
+  function frameData(side, time, name) {
+    return { id: `${Date.now()}-${performance.now()}`, side, time: Lab.timecode(time), name, note: frameNote.value.trim() };
+  }
+
+  async function saveImage(canvas, frame) {
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", .86));
+    if (!blob || frames.length >= 30) { frameStatus.textContent = "未能保存截图，请重试或清理旧记录。"; return; }
+    imageUrls.set(frame.id, URL.createObjectURL(blob));
+    frames = [...frames, frame];
+    frameStatus.textContent = `已记录 ${frame.side} 的 ${frame.time}。`;
+    if (frameNote.value.trim() === frame.note) frameNote.value = "";
+    saveFrames();
+  }
+
+  function frameReady(video, time) {
+    const current = () => !video.seeking && video.readyState >= 2 && Math.abs(video.currentTime - time) < .06;
+    if (current()) return Promise.resolve(true);
+    return new Promise((resolve) => {
+      const timeout = setTimeout(() => complete(false), 4000);
+      function complete(result) {
+        clearTimeout(timeout);
+        for (const type of ["seeked", "loadeddata", "canplay"]) video.removeEventListener(type, check);
+        resolve(result);
+      }
+      function check() { if (current()) complete(true); }
+      for (const type of ["seeked", "loadeddata", "canplay"]) video.addEventListener(type, check);
+    });
+  }
+
+  pairButton.addEventListener("click", async () => {
+    if (!sync.checked || !clips.every(({ ready }) => ready)) return;
+    if (frames.length >= 30) { frameStatus.textContent = "最多保存 30 条帧记录，请先清理旧记录。"; return; }
+    pairButton.disabled = true;
+    frameStatus.textContent = "正在对齐两个视频的画面…";
+    pauseBoth();
+    const time = Math.min(a.currentTime, Math.max(0, limits() - .01));
+    const urls = clips.map(({ url }) => url);
+    const frame = frameData("A/B", time, clips.map(({ side, name }) => `${side}：${name}`).join(" · "));
+    setPosition(time);
+    try {
+      const ready = await Promise.all(clips.map(({ video }) => frameReady(video, time)));
+      if (!ready.every(Boolean) || !sync.checked || clips.some(({ url }, index) => url !== urls[index])) {
+        frameStatus.textContent = "未能在同一时间点取得两帧。请等待缓冲完成后重试。";
+        return;
+      }
+      const canvas = document.createElement("canvas");
+      const width = 640;
+      const height = 360;
+      canvas.width = width * 2;
+      canvas.height = height + 36;
+      const context = canvas.getContext("2d");
+      context.fillStyle = "#0e1428";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      clips.forEach(({ video, side }, index) => {
+        const scale = Math.min(width / video.videoWidth, height / video.videoHeight);
+        const w = video.videoWidth * scale;
+        const h = video.videoHeight * scale;
+        const x = index * width;
+        context.drawImage(video, x + (width - w) / 2, (height - h) / 2, w, h);
+        context.fillStyle = "#dce5ff";
+        context.font = "16px system-ui";
+        context.fillText(`${side} · ${frame.time}`, x + 12, height + 24);
+      });
+      await saveImage(canvas, frame);
+    } catch {
+      frameStatus.textContent = "截图生成失败，请尝试重新定位。";
+    } finally { pairButton.disabled = false; }
+  });
 
   clips.forEach((clip) => {
     clip.input.addEventListener("change", () => {
@@ -236,7 +299,8 @@
     });
     const differences = scores.filter(({ difference }) => difference !== null);
     const average = differences.length ? differences.reduce((sum, { difference }) => sum + difference, 0) / differences.length : null;
-    return { scores, average, count: differences.length, notes: form.elements.notes.value };
+    const notes = [...reviewFields].map(([name, label]) => [label, form.elements[name].value]);
+    return { scores, average, count: differences.length, notes };
   }
 
   function buildReport() {
@@ -244,7 +308,7 @@
     return ["视频 A/B 人工评测报告", ...clips.map(({ side, name, ready }) => `${side}：${ready ? name : "未加载"}`), "",
       ...scores.map(({ dimension, first, second, difference }) => `${dimension}｜A ${first ?? "—"}｜B ${second ?? "—"}｜差值 ${difference ?? "—"}`), "",
       `共同评分：${count} 项。平均差值（A − B）：${average?.toFixed(2) ?? "待完成共同评分"}。`,
-      `评价说明：${notes || "未填写"}`, "关键帧",
+      ...notes.map(([label, value]) => `${label}：${value || "未填写"}`), "关键帧",
       ...frames.map(({ side, time, name, note }) => `${side} ${time} ${name}${note ? `｜${note}` : ""}`)
     ].join("\n");
   }
@@ -268,7 +332,8 @@
       ["记录类型", "项目", "视频 A", "视频 B", "差值(A−B)", "时间码", "文件", "备注"],
       ["样本", "文件名", ...clips.map(({ name, ready }) => ready ? name : "")],
       ...scores.map(({ dimension, first, second, difference }) => ["人工评分", dimension, first, second, difference]),
-      ["汇总", "共同评分平均差值", "", "", average?.toFixed(2), "", "", notes],
+      ["汇总", "共同评分平均差值", "", "", average?.toFixed(2)],
+      ...notes.map(([label, value]) => ["评价说明", label, "", "", "", "", "", value]),
       ...frames.map(({ side, time, name, note }) => ["关键帧", side, "", "", "", time, name, note])
     ]);
     reportStatus.textContent = "已生成 CSV。";
