@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0d19">
+  <title>AI 音频评测工作台 · 我的个人网站</title>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./lab.css">
+  <script src="./lab.js" defer></script>
+  <script src="./audio-lab.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">跳到正文</a>
+  <header class="site-header"><div class="shell sub-header">
+    <a class="brand" href="./index.html"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>我的个人网站</span></a>
+    <nav aria-label="页面导航"><a href="./index.html">首页</a><a href="./index.html#toolbox">AI 工具箱</a></nav>
+  </div></header>
+  <main class="shell sub-page" id="content" tabindex="-1">
+    <header class="page-intro"><h1>AI 音频评测工作台</h1><p class="page-lead">听样本、记录问题，再按维度人工评分。</p><p>MP3 或 WAV 文件仅在当前浏览器处理。总分根据已填评分与权重计算。</p></header>
+    <div class="lab-grid">
+      <div>
+        <section class="card lab-card" aria-labelledby="sample-title">
+          <h2 id="sample-title">音频样本</h2>
+          <label for="audio-file">选择 MP3 或 WAV（最多 30 MB）</label>
+          <input id="audio-file" type="file" accept=".mp3,.wav,audio/mpeg,audio/wav,audio/x-wav" aria-describedby="audio-status">
+          <p class="status" id="audio-status" role="status">尚未选择样本。</p>
+          <div class="audio-player lab-stack">
+            <canvas class="wave-canvas" aria-hidden="true"></canvas>
+            <audio id="audio-player" controls preload="metadata" aria-label="音频播放器"></audio>
+          </div>
+        </section>
+        <section class="card lab-card" aria-labelledby="audio-notes-title">
+          <h2 id="audio-notes-title">备注与问题记录</h2>
+          <div class="form-stack">
+            <label>评测备注<textarea name="notes" form="audio-form" rows="3" maxlength="4000"></textarea></label>
+            <label>问题记录<textarea id="audio-issues" name="issues" form="audio-form" rows="4" maxlength="6000" placeholder="时间点、问题现象、复核依据"></textarea></label>
+          </div>
+          <div class="lab-actions"><button class="button button-secondary" id="audio-mark" type="button" disabled>插入当前时间点</button></div>
+          <p class="status" id="audio-note-status" role="status"></p>
+        </section>
+      </div>
+      <section class="card lab-card" aria-labelledby="audio-rating-title">
+        <h2 id="audio-rating-title">人工评分</h2>
+        <p class="help" id="audio-rating-help">每项 0–5 分，允许半分。权重为 0 时，该项不计入总分。空白表示未评分。</p>
+        <form class="form-stack" id="audio-form" aria-describedby="audio-rating-help">
+          <div class="lab-stack" id="audio-ratings"></div>
+          <div class="score-panel"><span>加权总分</span><output id="audio-total" aria-live="polite">待评分</output></div>
+          <div class="lab-actions"><button class="button button-primary" type="submit">导出评分 CSV</button><button class="button button-secondary" type="button" id="audio-clear">清空评测</button></div>
+          <p class="status" id="audio-save-status" role="status">评分和备注仅保存在当前浏览器。</p>
+        </form>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer"><div class="shell footer-inner"><span>AI 音频评测工作台</span><a href="./index.html#toolbox">返回工具箱</a></div></footer>
+</body>
+</html>
