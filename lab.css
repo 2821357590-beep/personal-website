@@ -88,6 +88,8 @@
 .radar-panel canvas { display: block; width: 100%; height: clamp(12rem, 24vw, 18rem); margin-top: .55rem; border-radius: .55rem; background: #0c1224; }
 .radar-panel .lab-list { list-style: none; padding-left: 0; }
 .radar-panel li { overflow-wrap: anywhere; }
+.quality-review { border-top: 1px solid var(--line); padding-top: .8rem; }
+.quality-alert-list { color: #ffc3d1; }
 
 @media (max-width: 51rem) {
   .lab-grid { grid-template-columns: minmax(0, 1fr); }

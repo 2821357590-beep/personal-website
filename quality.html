@@ -22,7 +22,7 @@
       <h2 id="quality-source-title">数据来源</h2>
       <p id="quality-source" class="dataset-status">尚未导入数据。</p>
       <div class="form-stack"><label>导入 CSV（最多 2 MB、10,000 条记录）<input id="quality-file" type="file" accept=".csv,text/csv"></label></div>
-      <p class="help">必填列 <code>id</code>、<code>batch</code>、<code>status</code>。状态为 <code>pass</code>、<code>fail</code> 或 <code>pending</code>。可选列 <code>error_type</code>、<code>description</code>。</p>
+      <p class="help">必填列 <code>id</code>、<code>batch</code>、<code>status</code>。状态为 <code>pass</code>、<code>fail</code> 或 <code>pending</code>。日期、供应商和复盘列可选，具体列名见模板。</p>
       <div class="lab-actions">
         <button class="button button-secondary" id="quality-template" type="button">下载 CSV 模板</button>
         <button class="button button-secondary" id="quality-demo" type="button">查看 Demo</button>
@@ -38,21 +38,48 @@
       <div class="card stat-card"><dt>Bad Case</dt><dd id="quality-bad">0</dd></div>
     </dl>
     <div class="lab-grid">
-      <section class="card lab-card" aria-labelledby="quality-issues-title"><h2 id="quality-issues-title">问题类型分布</h2><p class="help">只统计不通过样本，显示数量最多的 12 类。</p><div id="quality-errors"></div></section>
-      <section class="card lab-card" aria-labelledby="quality-trend-title"><h2 id="quality-trend-title">批次质量趋势</h2><p class="help">按照批次在 CSV 中的首次出现顺序，展示最后 12 个批次。通过率 = 通过数 ÷ 已审核数。</p><div id="quality-trend"></div></section>
+      <section class="card lab-card" aria-labelledby="quality-issues-title"><h2 id="quality-issues-title">错误类型占比</h2><p class="help">分母为全部不通过样本，显示数量最多的 12 类。</p><div id="quality-errors"></div></section>
+      <section class="card lab-card" aria-labelledby="quality-trend-title">
+        <h2 id="quality-trend-title">质量爬坡趋势</h2><p class="help">有日期的批次按最早审核日排序，其余按 CSV 首次出现顺序。显示最后 12 个批次。</p>
+        <p class="status" id="quality-ramp"></p><div id="quality-trend"></div>
+      </section>
+    </div>
+    <div class="lab-grid lab-columns">
+      <section class="card lab-card" aria-labelledby="quality-day-title"><h2 id="quality-day-title">首日与次日通过率</h2><p class="help">按最早审核日及下一日历日计算，待审核记录不计入通过率。</p><div id="quality-days"></div></section>
+      <section class="card lab-card" aria-labelledby="quality-alert-title">
+        <h2 id="quality-alert-title">质量滑坡预警</h2>
+        <form class="form-stack" id="quality-alert-form">
+          <div class="filter-row"><label>下降阈值（百分点）<input name="threshold" type="number" min="0.1" max="100" step=".1" required value="8"></label><label>每批最少审核数<input name="minReviewed" type="number" min="1" max="10000" required value="5"></label></div>
+          <div><button class="button button-secondary" type="submit">更新预警规则</button></div>
+        </form>
+        <div id="quality-alerts"></div><p class="status" id="quality-alert-status" role="status"></p>
+      </section>
     </div>
     <div class="lab-columns">
+      <section class="card lab-card" aria-labelledby="quality-supplier-title">
+        <h2 id="quality-supplier-title">供应商质量对比</h2><p class="help">按已审核数量排序，显示前 20 个分组。缺失供应商归为「未填写」。</p>
+        <div class="scroll-table" tabindex="0" role="region" aria-label="供应商对比表"><table class="lab-table"><thead><tr><th scope="col">供应商</th><th scope="col">总量</th><th scope="col">已审核</th><th scope="col">通过率</th><th scope="col">Bad Case</th></tr></thead><tbody id="quality-suppliers"></tbody></table></div>
+      </section>
       <section class="card lab-card" aria-labelledby="quality-cases-title">
         <h2 id="quality-cases-title">Bad Case 案例库</h2>
         <div class="filter-row">
           <label>批次<select id="quality-batch"><option value="">全部批次</option></select></label>
           <label>问题分类<select id="quality-type"><option value="">全部分类</option></select></label>
-          <label>搜索案例<input id="quality-search" type="search" placeholder="编号或问题描述" maxlength="120"></label>
+          <label>供应商<select id="quality-supplier"><option value="">全部供应商</option></select></label>
+          <label>搜索案例<input id="quality-search" type="search" placeholder="编号、描述或归因" maxlength="120"></label>
+          <label>排序<select id="quality-sort"><option value="original">导入顺序</option><option value="recent">审核日期（最新）</option></select></label>
         </div>
         <div class="scroll-table" tabindex="0" role="region" aria-label="Bad Case 表格">
-          <table class="lab-table"><thead><tr><th scope="col">编号</th><th scope="col">批次</th><th scope="col">问题分类</th><th scope="col">问题描述</th></tr></thead><tbody id="quality-cases"></tbody></table>
+          <table class="lab-table"><thead><tr><th scope="col">编号</th><th scope="col">批次 / 供应商</th><th scope="col">问题分类</th><th scope="col">问题描述</th><th scope="col">复盘</th></tr></thead><tbody id="quality-cases"></tbody></table>
         </div>
         <div class="lab-actions"><button class="button button-secondary" id="quality-prev" type="button" disabled>上一页</button><button class="button button-secondary" id="quality-next" type="button" disabled>下一页</button><span id="quality-page" role="status"></span></div>
+        <form class="form-stack quality-review" id="quality-review" hidden>
+          <h3 id="quality-review-title">案例复盘</h3>
+          <label>人工归因<input name="rootCause" maxlength="120"></label>
+          <label>改进与复核动作<textarea name="action" rows="3" maxlength="2000"></textarea></label>
+          <div class="lab-actions"><button class="button button-primary" type="submit">保存复盘</button><button class="button button-secondary" type="button" id="quality-review-close">关闭</button></div>
+        </form>
+        <p class="status" id="quality-review-status" role="status"></p>
       </section>
       <section class="card lab-card" id="quality-report-panel" aria-labelledby="quality-report-title" tabindex="-1">
         <h2 id="quality-report-title">质量分析报告</h2>
