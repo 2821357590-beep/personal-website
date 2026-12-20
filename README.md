@@ -1,1 +1,37 @@
 # personal-website
+
+一个使用 HTML5、CSS3 和原生 JavaScript 的个人展示网站。首页包括个人介绍、项目展示、关于我、AI 工具箱和联系方式。四个项目卡片提供记录计划，个人经历、技能、邮箱和工具链接等待补充。
+
+## 文件说明
+
+| 文件 | 作用 |
+| --- | --- |
+| `index.html` | 管理网页的文字和结构，包括各个栏目、项目卡片和链接。 |
+| `styles.css` | 管理深色主题、颜色、排版、卡片样式、手机布局和波形动画。 |
+| `script.js` | 管理手机菜单的展开和关闭、导航位置提示以及项目分类筛选。 |
+| `README.md` | 介绍项目并记录如何预览、编辑和发布。 |
+
+## 在本机预览
+
+1. 登录有仓库访问权限的 GitHub 账号，打开仓库主页。
+2. 点击 **Code → Download ZIP**，下载并解压到一个文件夹。
+3. 双击解压后文件夹里的 `index.html`，它会在浏览器里打开。请将 `styles.css` 和 `script.js` 与它放在同一目录。
+4. 缩窄浏览器窗口，试试手机菜单。点击项目区的分类和各卡片的「查看记录计划」。
+
+也可以用 Git 克隆仓库，之后在浏览器打开该目录中的 `index.html`。预览无需安装依赖，也无需启动本地服务器。
+
+## 补充个人内容
+
+- 编辑 `index.html` 中 `about` 栏目的个人经历和专业技能，填写适合公开的真实信息。
+- 在 `project-list` 中补充实际项目。现有卡片的 `data-category` 与筛选按钮对应。`media` 代表音频或视频，`data` 代表数据或基准。
+- 有工具链接后，将相应的「入口待添加」替换为带有效 `href` 的链接。准备好公开邮箱后，将「邮箱待公开」替换为 `mailto:` 链接。
+- 想调整颜色时，可以在 `styles.css` 顶部的 `:root` 中修改页面背景、文字和卡片颜色。
+
+## 发布到 GitHub Pages
+
+1. 在 GitHub 仓库打开 **Settings → Pages**。
+2. 在 **Build and deployment** 中选择 **Deploy from a branch**。
+3. 选 `main` 分支与 `/(root)` 目录，点击 **Save**。
+4. 等待发布完成，在 **Pages** 设置中点击 **Visit site**，使用那里显示的网址。
+
+本仓库当前为私有。GitHub Free 的 Pages 功能需要公开仓库，保留私有仓库时需要支持私有仓库 Pages 的方案，例如 GitHub Pro。公开发布后，访问者可以浏览网站，请先确认页面内容适合公开。[GitHub Pages 官方配置说明](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
