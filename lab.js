@@ -80,5 +80,93 @@ window.Lab = (() => {
     onChange(null);
   }
 
-  return { readLocal, writeLocal, checkFile, download, downloadCsv, timecode, appendText, weighted, rememberForm };
+  function parseCsv(input) {
+    const text = input.replace(/^\uFEFF/, "");
+    const records = [];
+    let row = [];
+    let field = "";
+    let state = "start";
+
+    function finishField() { row.push(field); field = ""; state = "start"; }
+    function finishRow() {
+      finishField();
+      if (row.some((value) => value.trim())) records.push(row);
+      row = [];
+    }
+
+    for (let i = 0; i < text.length; i += 1) {
+      const char = text[i];
+      if (state === "quoted") {
+        if (char !== '"') field += char;
+        else if (text[i + 1] === '"') { field += '"'; i += 1; }
+        else state = "after-quote";
+      } else if (char === ",") {
+        finishField();
+      } else if (char === "\r" || char === "\n") {
+        finishRow();
+        if (char === "\r" && text[i + 1] === "\n") i += 1;
+      } else if (state === "after-quote" || (char === '"' && state !== "start")) {
+        throw new Error(`CSV 第 ${records.length + 1} 条记录的引号格式有误。`);
+      } else if (char === '"') {
+        state = "quoted";
+      } else {
+        state = "unquoted";
+        field += char;
+      }
+    }
+
+    if (state === "quoted") throw new Error("CSV 中有未闭合的引号。");
+    finishRow();
+    return records;
+  }
+
+  async function readCsv(file, requiredColumns, maxRows = 10000) {
+    const error = checkFile(file, ["csv"], ["text/csv", "text/plain", "application/csv", "application/vnd.ms-excel", "application/octet-stream"], 2);
+    if (error) throw new Error(error);
+    let text;
+    try {
+      text = new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer());
+    } catch {
+      throw new Error("无法读取 CSV，请保存为 UTF-8 编码后重试。");
+    }
+
+    const [headerRow, ...records] = parseCsv(text);
+    const headers = headerRow?.map((header) => header.trim()) ?? [];
+    const missing = requiredColumns.filter((column) => !headers.includes(column));
+    if (missing.length) throw new Error(`缺少列：${missing.join("、")}。`);
+    if (headers.some((header) => !header) || new Set(headers).size !== headers.length) throw new Error("CSV 表头不能为空或重复。");
+    if (!records.length || records.length > maxRows) throw new Error(`CSV 需要 1–${maxRows} 条数据记录。`);
+    return records.map((cells, i) => {
+      if (cells.length !== headers.length) throw new Error(`CSV 第 ${i + 2} 条记录的列数与表头不一致。`);
+      return Object.fromEntries(headers.map((header, column) => [header, cells[column].trim()]));
+    });
+  }
+
+  function element(tag, value, className) {
+    const node = document.createElement(tag);
+    if (value !== undefined) node.textContent = value;
+    if (className) node.className = className;
+    return node;
+  }
+
+  function bars(container, rows, maximum, emptyText) {
+    container.replaceChildren();
+    if (!rows.length) { container.append(element("p", emptyText, "empty")); return; }
+    const list = element("ol", undefined, "chart-list");
+    for (const { label, value, display } of rows) {
+      const row = element("li");
+      const labels = element("div", undefined, "chart-label");
+      labels.append(element("span", label), element("strong", display));
+      const track = element("div", undefined, "chart-track");
+      const bar = element("div", undefined, "chart-fill");
+      track.setAttribute("aria-hidden", "true");
+      bar.style.width = `${maximum > 0 ? 100 * value / maximum : 0}%`;
+      track.append(bar);
+      row.append(labels, track);
+      list.append(row);
+    }
+    container.append(list);
+  }
+
+  return { readLocal, writeLocal, checkFile, download, downloadCsv, timecode, appendText, weighted, rememberForm, readCsv, element, bars };
 })();

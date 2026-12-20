@@ -49,6 +49,27 @@
 .frame-entry img { width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #090d19; }
 .frame-entry .button { min-height: 2.75rem; padding: .3rem .5rem; }
 .report { white-space: pre-wrap; overflow-wrap: anywhere; padding: .75rem; border: 1px solid var(--line); border-radius: .55rem; background: #0c1224; font: inherit; }
+.lab-card .dataset-status { color: #d3d9ff; font-weight: 650; }
+.stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .85rem; margin-block: 1rem; }
+.stat-card { min-width: 0; padding: .85rem; background: linear-gradient(145deg, #161f3a, #13172b); }
+.stat-card dt { color: var(--muted); }
+.stat-card dd { margin: .2rem 0 0; color: var(--text); font-size: clamp(1.25rem, 3.7vw, 2rem); font-variant-numeric: tabular-nums; font-weight: 700; overflow-wrap: anywhere; }
+.chart-list { list-style: none; margin: .75rem 0 0; padding: 0; display: grid; gap: .55rem; }
+.chart-label { display: flex; align-items: baseline; justify-content: space-between; gap: .6rem; }
+.chart-label span { color: var(--muted); overflow-wrap: anywhere; }
+.chart-label strong { text-align: right; white-space: nowrap; font-size: .9rem; }
+.chart-track { height: .48rem; margin-top: .2rem; border-radius: 1rem; overflow: hidden; background: #202a47; }
+.chart-fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, #779aff, #b294ff); }
+.lab-card .filter-row { display: flex; flex-wrap: wrap; align-items: end; gap: .65rem; margin-top: .7rem; }
+.filter-row label { flex: 1 1 10rem; display: grid; gap: .25rem; }
+.scroll-table { overflow-x: auto; margin-top: .8rem; }
+.lab-table { width: 100%; border-collapse: collapse; text-align: left; }
+.lab-table :is(th, td) { padding: .6rem; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+.lab-table th { color: #d7ddff; background: #181f37; }
+.lab-table td { color: var(--muted); white-space: pre-wrap; }
+.lab-table th:first-child { border-radius: .45rem 0 0 .45rem; }
+.lab-table th:last-child { border-radius: 0 .45rem .45rem 0; }
+.lab-table .button { min-height: 2.25rem; font-size: .875rem; }
 
 @media (max-width: 51rem) {
   .lab-grid { grid-template-columns: minmax(0, 1fr); }
@@ -56,4 +77,5 @@
 
 @media (max-width: 36rem) {
   .comparison-grid, .frame-list { grid-template-columns: minmax(0, 1fr); }
+  .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

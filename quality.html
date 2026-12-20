@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0d19">
+  <title>数据质量分析中心 · 我的个人网站</title>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./lab.css">
+  <script src="./lab.js" defer></script>
+  <script src="./quality.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">跳到正文</a>
+  <header class="site-header"><div class="shell sub-header">
+    <a class="brand" href="./index.html"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>我的个人网站</span></a>
+    <nav aria-label="页面导航"><a href="./index.html">首页</a><a href="./index.html#toolbox">AI 工具箱</a></nav>
+  </div></header>
+  <main class="shell sub-page" id="content" tabindex="-1">
+    <header class="page-intro"><h1>数据质量分析中心</h1><p class="page-lead">查看通过率、批次趋势和待复核案例。</p><p>从 UTF-8 CSV 导入审核结果。指标和报告在浏览器本地生成。</p></header>
+    <section class="card lab-card" aria-labelledby="quality-source-title">
+      <h2 id="quality-source-title">数据来源</h2>
+      <p id="quality-source" class="dataset-status">尚未导入数据。</p>
+      <div class="form-stack"><label>导入 CSV（最多 2 MB、10,000 条记录）<input id="quality-file" type="file" accept=".csv,text/csv"></label></div>
+      <p class="help">必填列 <code>id</code>、<code>batch</code>、<code>status</code>。状态为 <code>pass</code>、<code>fail</code> 或 <code>pending</code>。可选列 <code>error_type</code>、<code>description</code>。</p>
+      <div class="lab-actions">
+        <button class="button button-secondary" id="quality-template" type="button">下载 CSV 模板</button>
+        <button class="button button-secondary" id="quality-demo" type="button">查看 Demo</button>
+        <button class="button button-secondary" id="quality-restore" type="button" hidden>返回本机数据</button>
+        <button class="button button-secondary" id="quality-export" type="button" disabled>导出当前 CSV</button>
+      </div>
+      <p id="quality-status" class="status" role="status">有效的新导入会替换上一次保存在本机的数据。</p>
+    </section>
+    <dl class="stat-grid" aria-label="质量指标">
+      <div class="card stat-card"><dt>数据总量</dt><dd id="quality-total">0</dd></div>
+      <div class="card stat-card"><dt>已审核</dt><dd id="quality-reviewed">0</dd></div>
+      <div class="card stat-card"><dt>审核通过率</dt><dd id="quality-rate">—</dd></div>
+      <div class="card stat-card"><dt>Bad Case</dt><dd id="quality-bad">0</dd></div>
+    </dl>
+    <div class="lab-grid">
+      <section class="card lab-card" aria-labelledby="quality-issues-title"><h2 id="quality-issues-title">问题类型分布</h2><p class="help">只统计不通过样本，显示数量最多的 12 类。</p><div id="quality-errors"></div></section>
+      <section class="card lab-card" aria-labelledby="quality-trend-title"><h2 id="quality-trend-title">批次质量趋势</h2><p class="help">按照批次在 CSV 中的首次出现顺序，展示最后 12 个批次。通过率 = 通过数 ÷ 已审核数。</p><div id="quality-trend"></div></section>
+    </div>
+    <div class="lab-columns">
+      <section class="card lab-card" aria-labelledby="quality-cases-title">
+        <h2 id="quality-cases-title">Bad Case 案例库</h2>
+        <div class="filter-row">
+          <label>批次<select id="quality-batch"><option value="">全部批次</option></select></label>
+          <label>问题分类<select id="quality-type"><option value="">全部分类</option></select></label>
+          <label>搜索案例<input id="quality-search" type="search" placeholder="编号或问题描述" maxlength="120"></label>
+        </div>
+        <div class="scroll-table" tabindex="0" role="region" aria-label="Bad Case 表格">
+          <table class="lab-table"><thead><tr><th scope="col">编号</th><th scope="col">批次</th><th scope="col">问题分类</th><th scope="col">问题描述</th></tr></thead><tbody id="quality-cases"></tbody></table>
+        </div>
+        <div class="lab-actions"><button class="button button-secondary" id="quality-prev" type="button" disabled>上一页</button><button class="button button-secondary" id="quality-next" type="button" disabled>下一页</button><span id="quality-page" role="status"></span></div>
+      </section>
+      <section class="card lab-card" aria-labelledby="quality-report-title">
+        <h2 id="quality-report-title">质量分析报告</h2>
+        <div class="lab-actions"><button class="button button-primary" id="quality-generate" type="button" disabled>生成报告</button><button class="button button-secondary" id="quality-download" type="button" disabled>下载 TXT</button></div>
+        <pre id="quality-report" class="report" hidden></pre>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer"><div class="shell footer-inner"><span>数据质量分析中心</span><a href="./index.html#toolbox">返回工具箱</a></div></footer>
+</body>
+</html>
