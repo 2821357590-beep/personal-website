@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0d19">
+  <title>AI 评测工具箱 · 我的个人网站</title>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./lab.css">
+  <script src="./lab.js" defer></script>
+  <script src="./toolbox.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">跳到正文</a>
+  <header class="site-header"><div class="shell sub-header">
+    <a class="brand" href="./index.html"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>我的个人网站</span></a>
+    <nav aria-label="页面导航"><a href="./index.html">首页</a><a href="./benchmark.html">Benchmark Lab</a></nav>
+  </div></header>
+  <main class="shell sub-page" id="content" tabindex="-1">
+    <header class="page-intro"><h1>AI 评测工具箱</h1><p class="page-lead">计算加权分、归类问题，再进入对应的评测工作台。</p></header>
+    <div class="lab-grid">
+      <section class="card lab-card" aria-labelledby="tool-score-title">
+        <h2 id="tool-score-title">多维度评分计算器</h2>
+        <p class="help">分数范围 0–5。只统计已填分数、权重大于 0 的有效维度。</p>
+        <form class="form-stack" id="tool-score-form">
+          <div class="lab-stack" id="tool-score-rows"></div>
+          <div class="score-panel"><span>加权得分</span><output id="tool-score-total" aria-live="polite">待评分</output></div>
+          <div class="lab-actions"><button class="button button-secondary" id="tool-score-add" type="button">添加维度</button><button class="button button-primary" id="tool-score-export" type="submit">导出计算结果</button></div>
+        </form>
+        <p class="status" id="tool-score-status" role="status"></p>
+      </section>
+      <section class="card lab-card" aria-labelledby="tool-bad-title">
+        <h2 id="tool-bad-title">Bad Case 分类</h2>
+        <p class="help">手动指定问题分类和严重程度，可导出本机案例清单。</p>
+        <form class="form-stack" id="tool-bad-form">
+          <label>案例编号<input name="id" maxlength="120" required></label>
+          <div class="filter-row">
+            <label>问题类型<select name="category" required><option value="">请选择</option><option>指令偏差</option><option>音频问题</option><option>视觉问题</option><option>图文不一致</option><option>时序问题</option><option>标注问题</option><option>其他</option></select></label>
+            <label>严重程度<select name="severity" required><option value="">请选择</option><option>轻微</option><option>主要</option><option>阻断</option></select></label>
+          </div>
+          <label>复核说明<textarea name="notes" rows="2" maxlength="2000"></textarea></label>
+          <div class="lab-actions"><button class="button button-primary" id="tool-bad-save" type="submit">保存分类</button><button class="button button-secondary" id="tool-bad-cancel" type="button" hidden>取消编辑</button><button class="button button-secondary" id="tool-bad-export" type="button" disabled>导出 CSV</button></div>
+        </form>
+        <p class="status" id="tool-bad-status" role="status"></p>
+        <div class="scroll-table tool-case-table" tabindex="0" role="region" aria-label="Bad Case 分类表格"><table class="lab-table"><thead><tr><th scope="col">案例</th><th scope="col">分类</th><th scope="col">操作</th></tr></thead><tbody id="tool-bad-list"></tbody></table></div>
+      </section>
+    </div>
+    <section class="lab-columns workspace-links" aria-label="评测工具入口">
+      <article class="card lab-card"><h2>Prompt 管理工具</h2><p>在 Benchmark 设置中按名称和版本保存、编辑 Prompt。</p><a class="text-link" href="./benchmark.html?catalog=prompt#benchmark-catalog">管理 Prompt</a></article>
+      <article class="card lab-card"><h2>质量分析报告生成器</h2><p>用审核 CSV 生成包含通过率、错误分类和批次趋势的报告。</p><a class="text-link" href="./quality.html#quality-report-panel">打开报告生成器</a></article>
+      <article class="card lab-card"><h2>音频评测工具</h2><p>可视化本地波形并记录分项人工评分。</p><a class="text-link" href="./audio-lab.html">进入音频工作台</a></article>
+      <article class="card lab-card"><h2>视频 A/B 对比工具</h2><p>同步对比两段视频，截图并导出评测结果。</p><a class="text-link" href="./video-lab.html">进入视频中心</a></article>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="shell footer-inner"><span>AI 评测工具箱</span><a href="./index.html">返回首页</a></div></footer>
+</body>
+</html>

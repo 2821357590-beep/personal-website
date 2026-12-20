@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0d19">
+  <title>AI Benchmark Lab · 我的个人网站</title>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./lab.css">
+  <script src="./lab.js" defer></script>
+  <script src="./benchmark.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">跳到正文</a>
+  <header class="site-header"><div class="shell sub-header">
+    <a class="brand" href="./index.html"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>我的个人网站</span></a>
+    <nav aria-label="页面导航"><a href="./index.html">首页</a><a href="./toolbox.html">AI 工具箱</a><a href="#benchmark-results">评测记录</a></nav>
+  </div></header>
+  <main class="shell sub-page" id="content" tabindex="-1">
+    <header class="page-intro"><h1>AI Benchmark Lab</h1><p class="page-lead">管理评测条件，比较模型得分，记录值得复核的案例。</p><p>手动登记评测结果或导入真实 CSV。工作台在浏览器本地汇总分数。</p></header>
+    <section class="card lab-card" aria-labelledby="benchmark-source-title">
+      <h2 id="benchmark-source-title">评测数据</h2>
+      <p id="bench-source" class="dataset-status">暂无评测记录。</p>
+      <div class="form-stack"><label>导入 UTF-8 CSV（最多 2 MB）<input id="bench-file" type="file" accept=".csv,text/csv"></label></div>
+      <p class="help">导入成功后替换本机评测结果，并保留或补充评测设置。可下载模板查看列名和格式。</p>
+      <div class="lab-actions"><button class="button button-secondary" id="bench-template" type="button">下载 CSV 模板</button><button class="button button-secondary" id="bench-export" type="button" disabled>导出评测 CSV</button></div>
+      <p id="bench-status" class="status" role="status"></p>
+    </section>
+    <div class="lab-grid lab-columns">
+      <section class="card lab-card" id="benchmark-catalog" aria-labelledby="bench-settings-title">
+        <h2 id="bench-settings-title">评测设置</h2>
+        <div class="form-stack"><label>管理类型<select id="bench-catalog-kind"><option value="dimension">评测维度</option><option value="test_set">测试集</option><option value="prompt">Prompt</option><option value="rubric">评分标准</option></select></label></div>
+        <form id="bench-catalog-form" class="form-stack">
+          <label>名称或版本<input name="name" type="text" maxlength="120" required></label>
+          <label id="bench-detail-label"><span>维度说明</span><textarea name="detail" rows="3" maxlength="4000"></textarea></label>
+          <div class="lab-actions"><button class="button button-primary" type="submit" id="bench-catalog-save">添加设置</button><button class="button button-secondary" type="button" id="bench-catalog-cancel" hidden>取消编辑</button></div>
+        </form>
+        <p class="status" id="bench-catalog-status" role="status"></p>
+        <ul class="lab-list catalog-list" id="bench-catalog-list" aria-label="已保存的设置"></ul>
+        <p class="status" id="bench-catalog-page" role="status"></p>
+        <div class="lab-actions"><button class="button button-secondary" type="button" id="bench-catalog-prev" disabled>上一页</button><button class="button button-secondary" type="button" id="bench-catalog-next" disabled>下一页</button></div>
+      </section>
+      <section class="card lab-card" id="benchmark-compare" aria-labelledby="bench-models-title">
+        <h2 id="bench-models-title">模型对比</h2>
+        <p class="help">固定维度、测试集、Prompt 与评分标准后比较。图表显示每个模型的人工平均分和记录数。</p>
+        <div class="filter-row" id="bench-conditions">
+          <label>维度<select data-condition="dimension"></select></label>
+          <label>测试集<select data-condition="test_set"></select></label>
+          <label>Prompt<select data-condition="prompt"></select></label>
+          <label>评分标准<select data-condition="rubric"></select></label>
+        </div>
+        <div id="bench-chart"></div>
+        <div class="lab-actions"><button class="button button-primary" id="bench-generate" type="button" disabled>生成 Benchmark 报告</button><button class="button button-secondary" id="bench-download" type="button" disabled>下载 TXT</button></div>
+        <pre id="bench-report" class="report" hidden></pre>
+      </section>
+    </div>
+    <div class="lab-grid lab-columns" id="benchmark-results" tabindex="-1">
+      <section class="card lab-card" aria-labelledby="bench-entry-title">
+        <h2 id="bench-entry-title">录入评测结果</h2>
+        <p class="help">手动录入前，先保存至少一个维度、测试集、Prompt 和评分标准。</p>
+        <form id="bench-record-form" class="form-stack">
+          <div class="filter-row"><label>记录编号<input name="id" maxlength="120" required></label><label>模型或版本<input name="model" maxlength="120" required></label></div>
+          <div class="filter-row"><label>维度<select name="dimension" required></select></label><label>测试集<select name="test_set" required></select></label></div>
+          <div class="filter-row"><label>Prompt<select name="prompt" required></select></label><label>评分标准<select name="rubric" required></select></label></div>
+          <div class="filter-row"><label>人工评分（0–5）<input name="score" type="number" min="0" max="5" step="any" required></label><label>案例分类<select name="case_type"><option value="">未分类</option><option value="good">Good Case</option><option value="bad">Bad Case</option></select></label></div>
+          <label>样本编号（选填）<input name="sample_id" maxlength="120"></label>
+          <label>评审备注<textarea name="notes" rows="3" maxlength="4000"></textarea></label>
+          <div class="lab-actions"><button class="button button-primary" id="bench-record-save" type="submit">添加记录</button><button class="button button-secondary" id="bench-record-cancel" type="button" hidden>取消编辑</button></div>
+        </form>
+        <p class="status" id="bench-record-status" role="status"></p>
+      </section>
+      <section class="card lab-card" aria-labelledby="bench-cases-title">
+        <h2 id="bench-cases-title">评测记录与案例</h2>
+        <div class="filter-row"><label>案例分类<select id="bench-case-filter"><option value="all">全部记录</option><option value="good">Good Case</option><option value="bad">Bad Case</option><option value="">未分类</option></select></label><label>搜索<input id="bench-search" type="search" maxlength="120" placeholder="模型、样本编号或备注"></label></div>
+        <div class="scroll-table" tabindex="0" role="region" aria-label="评测记录表格"><table class="lab-table"><thead><tr><th scope="col">记录 / 模型</th><th scope="col">评分 / 案例</th><th scope="col">操作</th></tr></thead><tbody id="bench-records"></tbody></table></div>
+        <div class="lab-actions"><button class="button button-secondary" type="button" id="bench-record-prev" disabled>上一页</button><button class="button button-secondary" type="button" id="bench-record-next" disabled>下一页</button><span id="bench-record-page" role="status"></span></div>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer"><div class="shell footer-inner"><span>AI Benchmark Lab</span><a href="./toolbox.html">返回工具箱</a></div></footer>
+</body>
+</html>

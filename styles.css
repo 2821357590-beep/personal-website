@@ -326,6 +326,7 @@ button.button { cursor: pointer; font: inherit; font-weight: 650; }
   .project-grid, .two-column, .profile-grid { grid-template-columns: 1fr; }
   .signal-header, .signal-panel figcaption { padding-inline: .8rem; }
   .contact-card { align-items: start; flex-direction: column; }
+  .section-header { flex-wrap: wrap; align-items: start; }
 }
 
 @media (max-width: 23rem) {
