@@ -9,14 +9,16 @@
   <link rel="stylesheet" href="./styles.css">
   <script src="./about.js" defer></script>
   <script src="./profile-edit.js" defer></script>
+  <script src="./script.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#content">跳到正文</a>
   <header class="site-header">
     <div class="shell sub-header">
       <a class="brand" href="./index.html"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>我的个人网站</span></a>
-      <nav aria-label="页面导航">
-        <a href="./index.html">首页</a><a href="./about.html" aria-current="page">关于我</a><a href="./experience.html">工作经历</a>
+      <button class="menu-toggle" type="button" aria-controls="page-nav" aria-expanded="false" hidden><span class="menu-icon" aria-hidden="true"></span>菜单</button>
+      <nav class="site-nav" id="page-nav" aria-label="主导航">
+        <a href="./index.html">首页</a><a href="./about.html" aria-current="page">关于我</a><a href="./experience.html">工作经历</a><a href="./toolbox.html">AI 工具箱</a>
       </nav>
     </div>
   </header>

@@ -14,13 +14,15 @@
       { id: "demo-06", batch: "Demo 批次 B", status: "fail", error_type: "标注遗漏", description: "Demo：遗漏主体的一个可见属性。", review_date: "2026-01-02", supplier: "Demo 供应商甲" }
     ]
   };
-  let saved = Lab.readLocal(key, null);
+  let saved = Lab.readLocal(key, null, (value) => Lab.isObject(value) && typeof value.name === "string" && Array.isArray(value.rows) &&
+    value.rows.every((row) => Lab.isObject(row) && typeof row.id === "string" && typeof row.batch === "string" && ["pass", "fail", "pending"].includes(row.status)));
   let current = saved;
   let page = 0;
   let request = 0;
   const pageSize = 15;
   const ruleKey = "quality-alert-rules:v1";
-  let rules = Lab.readLocal(ruleKey, { threshold: 8, minReviewed: 5 });
+  let rules = Lab.readLocal(ruleKey, { threshold: 8, minReviewed: 5 }, (value) => Lab.isObject(value) && Number.isFinite(value.threshold) &&
+    value.threshold >= .1 && value.threshold <= 100 && Number.isInteger(value.minReviewed) && value.minReviewed >= 1 && value.minReviewed <= 10000);
   let editing = null;
   const review = $("review");
   const alertForm = $("alert-form");
@@ -55,7 +57,7 @@
     for (const row of rows) {
       group(batches, row.batch, row);
       group(suppliers, supplierOf(row), row);
-      if (row.review_date) group(days, row.review_date, row);
+      if (row.review_date && validDate(row.review_date)) group(days, row.review_date, row);
       if (row.status !== "pending") reviewed += 1;
       if (row.status === "pass") passed += 1;
       if (row.status === "fail") {
@@ -235,6 +237,7 @@
     const id = ++request;
     $("status").classList.remove("error");
     $("status").textContent = "正在检查 CSV…";
+    $("file").setAttribute("aria-busy", "true");
     try {
       const rows = await Lab.readCsv(file, headers.slice(0, 3));
       if (id !== request) return;
@@ -259,12 +262,15 @@
       if (id !== request) return;
       $("status").classList.add("error");
       $("status").textContent = `${error.message} 原有数据保持不变。`;
+    } finally {
+      if (id === request) $("file").removeAttribute("aria-busy");
     }
   });
 
   $("template").addEventListener("click", () => Lab.downloadCsv("quality-template.csv", [headers]));
   $("demo").addEventListener("click", () => {
     request += 1;
+    $("file").removeAttribute("aria-busy");
     current = demo;
     $("status").classList.remove("error");
     $("status").textContent = "正在查看 Demo，示例不会覆盖已导入的数据。";

@@ -4,10 +4,11 @@
   const scoreKey = "tool-score:v1";
   const caseKey = "tool-cases:v1";
   const blankScore = () => ({ name: "", score: "", weight: "1" });
-  const saved = Lab.readLocal(scoreKey, []);
-  let scores = Array.isArray(saved) && saved.length ? saved : [blankScore()];
-  const savedCases = Lab.readLocal(caseKey, []);
-  let cases = Array.isArray(savedCases) ? savedCases : [];
+  const saved = Lab.readLocal(scoreKey, [], (value) => Array.isArray(value) && value.every((row) => Lab.isObject(row) &&
+    [row.name, row.score, row.weight].every((field) => typeof field === "string")));
+  let scores = saved.length ? saved : [blankScore()];
+  let cases = Lab.readLocal(caseKey, [], (value) => Array.isArray(value) && value.every((row) => Lab.isObject(row) &&
+    [row.id, row.notes, row.category, row.severity].every((field) => typeof field === "string")));
   let editingCase = "";
 
   function scoreValues() {

@@ -15,6 +15,7 @@
 .lab-card :is(input, textarea, select):invalid:not(:placeholder-shown) { border-color: #de9db0; }
 .lab-card input[type="file"] { width: 100%; padding: .3rem; margin-top: .5rem; }
 .lab-card input::file-selector-button { border: 0; border-radius: .35rem; padding: .5rem .65rem; margin-right: .55rem; background: #2b3966; color: #edf2ff; font: inherit; cursor: pointer; }
+.lab-card input[aria-busy="true"] { border-color: #9eabf2; background: #1e2b4d; }
 .lab-card button:disabled { opacity: .6; cursor: default; transform: none; }
 .lab-stack { display: grid; gap: .85rem; }
 .lab-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; margin-top: .75rem; }

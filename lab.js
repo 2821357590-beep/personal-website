@@ -1,11 +1,14 @@
 window.Lab = (() => {
-  function readLocal(key, fallback) {
+  function readLocal(key, fallback, validate = () => true) {
     try {
-      return JSON.parse(localStorage.getItem(`personal-website:${key}`)) ?? fallback;
+      const value = JSON.parse(localStorage.getItem(`personal-website:${key}`));
+      return value !== null && validate(value) ? value : fallback;
     } catch {
       return fallback;
     }
   }
+
+  function isObject(value) { return value !== null && typeof value === "object" && !Array.isArray(value); }
 
   function writeLocal(key, value) {
     try {
@@ -68,7 +71,7 @@ window.Lab = (() => {
 
   function rememberForm(form, key, onChange) {
     const fields = [...form.elements].filter((field) => field.name && !["file", "button", "submit"].includes(field.type));
-    const saved = readLocal(key, {});
+    const saved = readLocal(key, {}, isObject);
     for (const field of fields) {
       const value = saved?.[field.name];
       if (typeof value === "string") field.value = value;
@@ -168,5 +171,5 @@ window.Lab = (() => {
     container.append(list);
   }
 
-  return { readLocal, writeLocal, checkFile, download, downloadCsv, timecode, appendText, weighted, rememberForm, readCsv, element, bars };
+  return { readLocal, writeLocal, isObject, checkFile, download, downloadCsv, timecode, appendText, weighted, rememberForm, readCsv, element, bars };
 })();

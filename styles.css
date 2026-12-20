@@ -277,6 +277,8 @@ h3 { font-size: 1.18rem; }
 .page-intro h1 { font-size: clamp(2rem, 5.3vw, 3.75rem); letter-spacing: -.035em; }
 .page-intro p { margin-top: .65rem; max-width: 42rem; color: var(--muted); }
 .page-intro .page-lead { color: #c6cbff; font-size: clamp(1.05rem, 2vw, 1.3rem); }
+.page-notice { margin-bottom: .85rem; padding: .65rem .8rem; border: 1px solid #61658c; border-radius: .6rem; color: #dcdeff; }
+.sub-header > .menu-toggle { margin-left: auto; }
 .profile-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 1rem; align-items: start; }
 .profile-grid h2, .experience-grid h2 { font-size: clamp(1.24rem, 2.3vw, 1.65rem); }
 .field-list { margin: .8rem 0 0; }

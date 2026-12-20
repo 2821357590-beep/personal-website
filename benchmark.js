@@ -16,9 +16,10 @@
   const columns = [...recordColumns, ...[...metadata.values()].map(({ column }) => column), "dimension_weight", "submetric_weight"];
   const caseLabels = new Map([["", "未分类"], ["good", "Good Case"], ["bad", "Bad Case"]]);
   const key = "benchmark-workspace:v1";
-  const saved = Lab.readLocal(key, {});
-  let catalog = Object.fromEntries(kinds.map((kind) => [kind, Array.isArray(saved?.catalog?.[kind]) ? saved.catalog[kind] : []]));
-  let records = Array.isArray(saved?.records) ? saved.records : [];
+  const saved = Lab.readLocal(key, {}, Lab.isObject);
+  let catalog = Object.fromEntries(kinds.map((kind) => [kind, Array.isArray(saved.catalog?.[kind]) ? saved.catalog[kind].filter((entry) => Lab.isObject(entry) && typeof entry.name === "string") : []]));
+  let records = Array.isArray(saved.records) ? saved.records.filter((row) => Lab.isObject(row) && Number.isFinite(row.score) &&
+    required.slice(0, -1).every((column) => typeof row[column] === "string")) : [];
   let editingCatalog = "";
   let editingRecord = "";
   let catalogPage = 0;
@@ -442,6 +443,7 @@
     const request = ++importRequest;
     $("status").classList.remove("error");
     $("status").textContent = "正在检查 CSV…";
+    $("file").setAttribute("aria-busy", "true");
     try {
       const rows = await Lab.readCsv(file, required);
       if (request !== importRequest) return;
@@ -484,6 +486,8 @@
       refresh(records[0]);
     } catch (failure) {
       if (request === importRequest) error("status", `${failure.message} 原有数据保持不变。`);
+    } finally {
+      if (request === importRequest) $("file").removeAttribute("aria-busy");
     }
   });
 

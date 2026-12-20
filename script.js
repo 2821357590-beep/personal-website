@@ -1,4 +1,4 @@
-const navigation = document.querySelector("#site-nav");
+const navigation = document.querySelector("#site-nav, #page-nav");
 const navigationLinks = [...navigation.querySelectorAll("a")];
 const menuToggle = document.querySelector(".menu-toggle");
 const smallScreen = window.matchMedia("(max-width: 52rem)");
@@ -18,6 +18,7 @@ function updateMenuLayout() {
 }
 
 function markLinkedSection() {
+  if (navigation.id !== "site-nav") return;
   const matchingLink = navigationLinks.find((link) => link.hash === window.location.hash);
   const currentLink = matchingLink || navigationLinks[0];
   navigationLinks.forEach((link) => link.removeAttribute("aria-current"));
@@ -32,8 +33,9 @@ navigation.addEventListener("click", (event) => {
   const link = event.target.closest("a");
   if (!smallScreen.matches || !link) return;
 
-  const section = document.getElementById(link.hash.slice(1));
-  section?.focus({ preventScroll: true });
+  if (link.pathname === location.pathname && link.search === location.search && link.hash) {
+    document.getElementById(link.hash.slice(1))?.focus({ preventScroll: true });
+  }
   setMenuOpen(false);
 });
 
@@ -54,26 +56,28 @@ updateMenuLayout();
 markLinkedSection();
 
 const filters = document.querySelector(".filters");
-const filterButtons = [...filters.querySelectorAll("button")];
-const projectCards = [...document.querySelectorAll(".project-card")];
-const filterStatus = document.querySelector("#filter-status");
+if (filters) {
+  const filterButtons = [...filters.querySelectorAll("button")];
+  const projectCards = [...document.querySelectorAll(".project-card")];
+  const filterStatus = document.querySelector("#filter-status");
 
-filters.addEventListener("click", (event) => {
-  const selected = event.target.closest("button[data-filter]");
-  if (!selected) return;
+  filters.addEventListener("click", (event) => {
+    const selected = event.target.closest("button[data-filter]");
+    if (!selected) return;
 
-  filterButtons.forEach((button) => {
-    button.setAttribute("aria-pressed", String(button === selected));
+    filterButtons.forEach((button) => {
+      button.setAttribute("aria-pressed", String(button === selected));
+    });
+
+    const category = selected.dataset.filter;
+    let visibleCount = 0;
+    projectCards.forEach((card) => {
+      const matches = category === "all" || card.dataset.category === category;
+      card.hidden = !matches;
+      if (matches) visibleCount += 1;
+    });
+    filterStatus.textContent = `已显示 ${visibleCount} 个项目。`;
   });
 
-  const category = selected.dataset.filter;
-  let visibleCount = 0;
-  projectCards.forEach((card) => {
-    const matches = category === "all" || card.dataset.category === category;
-    card.hidden = !matches;
-    if (matches) visibleCount += 1;
-  });
-  filterStatus.textContent = `已显示 ${visibleCount} 个项目。`;
-});
-
-filters.hidden = false;
+  filters.hidden = false;
+}

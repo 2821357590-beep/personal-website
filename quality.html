@@ -9,14 +9,17 @@
   <link rel="stylesheet" href="./lab.css">
   <script src="./lab.js" defer></script>
   <script src="./quality.js" defer></script>
+  <script src="./script.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#content">跳到正文</a>
   <header class="site-header"><div class="shell sub-header">
     <a class="brand" href="./index.html"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>我的个人网站</span></a>
-    <nav aria-label="页面导航"><a href="./index.html">首页</a><a href="./index.html#toolbox">AI 工具箱</a></nav>
+    <button class="menu-toggle" type="button" aria-controls="page-nav" aria-expanded="false" hidden><span class="menu-icon" aria-hidden="true"></span>菜单</button>
+    <nav class="site-nav" id="page-nav" aria-label="主导航"><a href="./index.html">首页</a><a href="./about.html">关于我</a><a href="./experience.html">工作经历</a><a href="./toolbox.html" aria-current="location">AI 工具箱</a></nav>
   </div></header>
   <main class="shell sub-page" id="content" tabindex="-1">
+    <noscript><p class="page-notice">请启用 JavaScript，以使用 CSV 导入和质量分析功能。</p></noscript>
     <header class="page-intro"><h1>数据质量分析中心</h1><p class="page-lead">查看通过率、批次趋势和待复核案例。</p><p>从 UTF-8 CSV 导入审核结果。指标和报告在浏览器本地生成。</p></header>
     <section class="card lab-card" aria-labelledby="quality-source-title">
       <h2 id="quality-source-title">数据来源</h2>

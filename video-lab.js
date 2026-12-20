@@ -28,8 +28,8 @@
     previousMuted: false
   }));
   const [a, b] = clips.map(({ video }) => video);
-  const saved = Lab.readLocal("video-frames:v1", []);
-  let frames = Array.isArray(saved) ? saved : [];
+  let frames = Lab.readLocal("video-frames:v1", [], (value) => Array.isArray(value) && value.every((item) => Lab.isObject(item) &&
+    [item.id, item.side, item.time, item.name, item.note].every((field) => typeof field === "string")));
   const imageUrls = new Map();
 
   function limits() { return Math.min(a.duration, b.duration); }
@@ -103,6 +103,7 @@
   function saveFrames() {
     if (!Lab.writeLocal("video-frames:v1", frames)) frameStatus.textContent = "当前浏览器无法保存帧记录，请在关闭页面前导出。";
     renderFrames();
+    markReportStale();
   }
 
   function renderFrames() {
@@ -165,8 +166,14 @@
     canvas.height = Math.max(1, Math.round(video.videoHeight * canvas.width / video.videoWidth));
     clip.capture.disabled = true;
     const frame = frameData(clip.side, video.currentTime, clip.name);
-    canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
-    saveImage(canvas, frame).finally(() => { clip.capture.disabled = !clip.ready; });
+    try {
+      canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+      saveImage(canvas, frame).catch(() => { frameStatus.textContent = "截图生成失败，请重新定位。"; })
+        .finally(() => { clip.capture.disabled = !clip.ready; });
+    } catch {
+      frameStatus.textContent = "无法读取当前帧，请重新定位。";
+      clip.capture.disabled = !clip.ready;
+    }
   }
 
   function frameData(side, time, name) {
@@ -252,15 +259,19 @@
       clip.url = URL.createObjectURL(file);
       clip.name = file.name;
       clip.video.src = clip.url;
+      clip.input.setAttribute("aria-busy", "true");
       clip.status.textContent = `正在读取 ${file.name}…`;
+      markReportStale();
     });
     clip.video.addEventListener("loadedmetadata", () => {
+      clip.input.removeAttribute("aria-busy");
       clip.ready = Number.isFinite(clip.video.duration) && clip.video.duration > 0 && clip.video.videoWidth > 0;
       clip.capture.disabled = !clip.ready;
       clip.status.textContent = clip.ready ? `${clip.name} · ${Lab.timecode(clip.video.duration)}` : "未识别到有效的视频画面或时长。";
       updateSync();
     });
     clip.video.addEventListener("error", () => {
+      clip.input.removeAttribute("aria-busy");
       clip.ready = false;
       clip.capture.disabled = true;
       clip.status.textContent = "无法播放此文件，请使用当前浏览器支持的编码。";
@@ -288,9 +299,17 @@
 
   Lab.rememberForm(form, "video-review:v1", (savedReview) => {
     if (savedReview !== null) select("video-save-status").textContent = savedReview ? "评分和说明已保存到本机。" : "本机保存失败，请导出结果。";
+    markReportStale();
   });
   form.addEventListener("submit", (event) => event.preventDefault());
   renderFrames();
+
+  function markReportStale() {
+    if (report.hidden) return;
+    reportStatus.textContent = "评测内容已更新。请重新生成对比报告。";
+    report.hidden = true;
+    textButton.disabled = true;
+  }
 
   function collect() {
     const scores = scoreRows.map(({ dimension, inputs }) => {
