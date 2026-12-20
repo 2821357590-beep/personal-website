@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f5ec">
+  <title>Audio &amp; Video Quality Lab · 任文璇</title>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./lab.css">
+  <link rel="stylesheet" href="./av-quality.css">
+  <script src="./lab.js" defer></script>
+  <script src="./av-quality-charts.js" defer></script>
+  <script src="./av-quality.js" defer></script>
+  <script src="./script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">跳到正文</a>
+  <header class="site-header"><div class="shell sub-header">
+    <a class="brand" href="./index.html"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>我的个人网站</span></a>
+    <button class="menu-toggle" type="button" aria-controls="page-nav" aria-expanded="false" hidden><span class="menu-icon" aria-hidden="true"></span>菜单</button>
+    <nav class="site-nav" id="page-nav" aria-label="主导航"><a href="./index.html">首页</a><a href="./toolbox.html" aria-current="location">AI 工具箱</a><a href="./audio-lab.html">音频人工评测</a><a href="./video-lab.html">视频 A/B 对比</a></nav>
+  </div></header>
+  <main class="shell sub-page" id="content" tabindex="-1">
+    <noscript><p class="page-notice">请启用 JavaScript，以使用视频解码、信号检测和报告功能。</p></noscript>
+    <header class="page-intro">
+      <h1>音视频基础音质检测</h1>
+      <p class="page-lead">Audio &amp; Video Quality Lab</p>
+      <p>对视频音轨做全轨或片段检测，再按异常时间戳试听、复核和评分。</p>
+    </header>
+
+    <div class="lab-grid">
+      <section class="card lab-card" aria-labelledby="aql-source-title">
+        <h2 id="aql-source-title">视频与音轨</h2>
+        <label class="aql-drop" id="aql-drop" for="aql-file">
+          <input class="visually-hidden" id="aql-file" type="file" accept=".mp4,.mov,.webm,video/mp4,video/quicktime,video/webm">
+          <strong>选择视频，或拖到这里</strong><span>MP4 / MOV / WebM · 220 MiB 以内 · 30 分钟以内</span>
+        </label>
+        <p class="help">视频内容在本机处理。首次使用会联网下载约 32 MB 的 FFmpeg.wasm 引擎。</p>
+        <p class="help">支持 8–192 kHz、1–8 声道。高采样率、多声道或内存受限时，请使用桌面浏览器并缩短选区。</p>
+        <dl class="aql-source-meta" id="aql-media" hidden></dl>
+        <video class="aql-video" id="aql-video" controls playsinline preload="metadata" aria-label="视频预览" hidden></video>
+        <audio class="aql-audio" id="aql-listen" controls preload="metadata" aria-label="选区音频试听" hidden></audio>
+        <p class="status" id="aql-preview-state" role="status"></p>
+        <div class="lab-actions"><button class="button button-secondary" id="aql-clear-file" type="button" disabled>清空视频</button></div>
+      </section>
+      <section class="card lab-card" aria-labelledby="aql-mode-title">
+        <h2 id="aql-mode-title">检测范围</h2>
+        <div class="lab-actions"><button class="button button-primary" id="aql-full" type="button" disabled>完整音轨检测</button></div>
+        <form class="form-stack" id="aql-range">
+          <h3>指定片段检测</h3>
+          <div class="filter-row">
+            <label>开始时间（秒）<input id="aql-start" type="number" min="0" step=".001" inputmode="decimal" placeholder="0.000" disabled required></label>
+            <label>结束时间（秒）<input id="aql-end" type="number" min="0" step=".001" inputmode="decimal" placeholder="0.000" disabled required></label>
+          </div>
+          <output class="help" id="aql-range-length" aria-live="polite">尚未选择时间段。</output>
+          <div class="lab-actions">
+            <button class="button button-primary" id="aql-segment" type="submit" disabled>检测选中片段</button>
+            <button class="button button-secondary" id="aql-play-range" type="button" disabled>试听选区</button>
+            <button class="button button-secondary" id="aql-clear-range" type="button" disabled>清除选区</button>
+          </div>
+        </form>
+        <div class="aql-progress" id="aql-progress-box" hidden><label for="aql-progress">处理进度</label><progress id="aql-progress" max="100"></progress></div>
+        <div class="lab-actions"><button class="button button-secondary" id="aql-cancel" type="button" hidden>取消处理</button><button class="button button-secondary" id="aql-retry" type="button" hidden>重试上次操作</button></div>
+        <p class="status" id="aql-status" role="status">选择视频后检查音轨。</p>
+      </section>
+    </div>
+
+    <section class="card lab-card lab-columns" aria-labelledby="aql-timeline-title">
+      <div class="aql-heading"><h2 id="aql-timeline-title">音频时间轴</h2><div class="aql-zoom">
+        <label>缩放<select id="aql-zoom" disabled><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option><option value="16">16×</option><option value="32">32×</option><option value="64">64×</option><option value="128">128×</option><option value="256">256×</option><option value="512">512×</option><option value="1024">1024×</option></select></label>
+        <label>移动视窗<input type="range" id="aql-pan" min="0" max="0" value="0" aria-label="移动时间轴视窗" disabled></label>
+        <button class="button button-secondary" id="aql-focus-range" type="button" disabled>聚焦选区</button>
+      </div></div>
+      <p class="help" id="aql-chart-help">拖动下方选区滑块。完成检测后可点击波形上的异常标记，或从复核列表跳转。</p>
+      <canvas class="aql-wave" id="aql-wave" role="img" aria-label="带时间选区的音频波形"></canvas>
+      <div class="aql-selection" id="aql-selection" hidden>
+        <div class="aql-selection-track" aria-hidden="true"><i id="aql-selected"></i></div>
+        <input id="aql-mark-start" type="range" min="0" max="0" step="1" value="0" aria-label="选区开始时间" disabled>
+        <input id="aql-mark-end" type="range" min="0" max="0" step="1" value="0" aria-label="选区结束时间" disabled>
+      </div>
+      <output class="help" id="aql-viewport"></output>
+    </section>
+
+    <section class="card lab-card" aria-labelledby="aql-metrics-title">
+      <h2 id="aql-metrics-title">自动信号检测</h2>
+      <p class="help" id="aql-report-scope">尚未生成检测结果。</p>
+      <dl class="stat-grid" id="aql-stats" hidden></dl>
+      <div class="aql-metric-grid" id="aql-details" hidden></div>
+      <div class="comparison-grid aql-result-charts" id="aql-result-charts" hidden>
+        <div><h3>分段 RMS / Peak</h3><canvas class="aql-graph" id="aql-levels" role="img" aria-label="分段 RMS 和样本峰值电平曲线"></canvas></div>
+        <div><h3>FFT 频谱</h3><canvas class="aql-graph" id="aql-spectrum" role="img" aria-label="全信号与低能量参考频谱"></canvas></div>
+      </div>
+    </section>
+
+    <section class="card lab-card" aria-labelledby="aql-events-title">
+      <h2 id="aql-events-title">异常事件与人工复核</h2>
+      <p class="help" id="aql-event-help">规则检测发现的是复核线索，人工结论会单独保存。</p>
+      <div class="filter-row">
+        <label>异常类型<select id="aql-event-type"><option value="">全部类型</option></select></label>
+        <label>复核状态<select id="aql-event-state"><option value="">全部状态</option><option>待复核</option><option>确认问题</option><option>驳回误报</option><option>暂无法判断</option></select></label>
+      </div>
+      <div class="scroll-table" role="region" tabindex="0" aria-label="异常事件表">
+        <table class="lab-table aql-table"><thead><tr><th scope="col">事件 / 类型</th><th scope="col">原视频时间</th><th scope="col">片段内时间</th><th scope="col">风险 / 状态</th><th scope="col">操作</th></tr></thead><tbody id="aql-event-rows"></tbody></table>
+      </div>
+      <div class="lab-actions"><button class="button button-secondary" id="aql-prev" type="button" disabled>上一页</button><button class="button button-secondary" id="aql-next" type="button" disabled>下一页</button><span id="aql-event-page" role="status"></span></div>
+      <form class="form-stack aql-review" id="aql-review" hidden>
+        <h3 id="aql-event-title">人工复核</h3>
+        <p id="aql-event-basis"></p><p class="help" id="aql-event-confidence"></p>
+        <div class="lab-actions"><button class="button button-secondary" id="aql-context-play" type="button">试听事件前后</button><button class="button button-secondary" id="aql-use-event" type="button">把事件设为选区</button></div>
+        <div class="filter-row">
+          <label>复核状态<select name="status"><option>待复核</option><option>确认问题</option><option>驳回误报</option><option>暂无法判断</option></select></label>
+          <label>人工判定类型<input name="type" maxlength="100" placeholder="留空则沿用自动类型"></label>
+          <label>严重程度<select name="severity"><option>未设定</option><option>轻微</option><option>中等</option><option>严重</option></select></label>
+        </div>
+        <label>复核备注<textarea name="notes" rows="3" maxlength="2000"></textarea></label>
+        <div><button class="button button-primary" type="submit">保存复核结果</button></div>
+      </form>
+      <p class="status" id="aql-review-state" role="status"></p>
+    </section>
+
+    <div class="lab-grid lab-columns">
+      <section class="card lab-card" aria-labelledby="aql-score-title">
+        <h2 id="aql-score-title">人工听感评分</h2>
+        <p class="help">每项 1–5 分。已填写且权重大于 0 的项目参与综合分。</p>
+        <form class="form-stack" id="aql-scoring" hidden>
+          <div class="lab-stack" id="aql-score-rows"></div>
+          <div class="score-panel"><span>人工综合评分</span><output id="aql-score-result" aria-live="polite">待评分</output></div>
+          <label>评分备注<textarea name="notes" rows="3" maxlength="2000"></textarea></label>
+          <div><button class="button button-primary" type="submit">保存评分</button></div>
+        </form>
+        <p class="status" id="aql-score-state" role="status">生成报告后可独立填写人工评分。</p>
+      </section>
+      <section class="card lab-card" aria-labelledby="aql-history-title">
+        <h2 id="aql-history-title">检测历史与导出</h2>
+        <p>本机最多保留 8 份报告。重新打开历史时，可以重新选择原视频试听。</p>
+        <div class="form-stack"><label>选择本机历史<select id="aql-history"><option value="">暂无报告</option></select></label></div>
+        <div class="lab-actions">
+          <button class="button button-primary" id="aql-json" type="button" disabled>导出 JSON</button>
+          <button class="button button-secondary" id="aql-csv" type="button" disabled>导出 CSV</button>
+          <button class="button button-secondary" id="aql-save-history" type="button" disabled>保存当前历史</button>
+          <button class="button button-secondary" id="aql-delete" type="button" disabled>删除当前历史</button>
+        </div>
+        <p class="status" id="aql-history-state" role="status"></p>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer"><div class="shell footer-inner"><span>Audio &amp; Video Quality Lab</span><a href="./toolbox.html">返回工具箱</a></div></footer>
+</body>
+</html>
