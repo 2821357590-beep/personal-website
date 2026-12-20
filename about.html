@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0d19">
+  <meta name="description" content="音乐学背景、AI 音频评测及多模态数据质量管理。">
+  <title>关于我 · 我的个人网站</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./about.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">跳到正文</a>
+  <header class="site-header">
+    <div class="shell sub-header">
+      <a class="brand" href="./index.html"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>我的个人网站</span></a>
+      <nav aria-label="页面导航">
+        <a href="./index.html">首页</a><a href="./about.html" aria-current="page">关于我</a><a href="./experience.html">工作经历</a>
+      </nav>
+    </div>
+  </header>
+  <main class="shell sub-page" id="content" tabindex="-1">
+    <header class="page-intro">
+      <h1>关于我</h1>
+      <p class="page-lead">音乐学专业背景，关注 AI 音频评测与多模态数据质量管理。</p>
+      <p>我的工作涉及大模型和多模态数据评测，包括 AI 音频与视频生成效果、音频 Benchmark、Caption 文本改写和图文一致性审核，也涵盖数据质检、Bad Case 分析和跨团队项目协作。</p>
+    </header>
+
+    <div class="profile-grid">
+      <section class="card info-card" aria-labelledby="education-title">
+        <h2 id="education-title">教育背景</h2>
+        <dl class="field-list">
+          <div><dt>专业</dt><dd>音乐学</dd></div>
+          <div><dt>学校名称</dt><dd id="school-value">待补充</dd></div>
+          <div><dt>学历</dt><dd id="degree-value">待补充</dd></div>
+          <div><dt>毕业时间</dt><dd id="graduation-value">待补充</dd></div>
+        </dl>
+        <details class="profile-editor" id="education-editor" hidden>
+          <summary>编辑本机教育资料</summary>
+          <form id="education-form" class="form-stack">
+            <p>保存后仅在当前浏览器显示。清空相应字段后保存，可恢复待补充状态。</p>
+            <label>学校名称<input name="school" maxlength="100" autocomplete="off"></label>
+            <label>学历<input name="degree" maxlength="60" autocomplete="off"></label>
+            <label>毕业时间<input name="graduation" type="month"></label>
+            <div><button class="button button-secondary" type="submit">保存到本机</button></div>
+          </form>
+        </details>
+        <p class="form-status" id="education-status" role="status"></p>
+      </section>
+      <section class="card info-card" aria-labelledby="skills-title">
+        <h2 id="skills-title">专业能力</h2>
+        <dl class="field-list skills-list">
+          <div><dt>AI 生成效果评测</dt><dd>评估 AI 音频与视频生成效果，梳理样本中的人声、声音环境、画面和时序问题。</dd></div>
+          <div><dt>Benchmark 体系建设</dt><dd>围绕音频任务建设评测维度、测试集与评分标准。</dd></div>
+          <div><dt>多模态 Caption 与数据质检</dt><dd>Caption 文本改写、图文一致性审核、质量问题分类和 Bad Case 分析。</dd></div>
+          <div><dt>项目协作</dt><dd>项目管理，以及与 BPO 和众包团队的交付协作。</dd></div>
+          <div><dt>Vibe Coding 与 AI 工具</dt><dd>使用 AI 工具辅助原型开发与评测工作流程。</dd></div>
+        </dl>
+        <a class="text-link" href="./experience.html">查看工作经历</a>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer"><div class="shell footer-inner"><span>关于我</span><a href="./index.html">返回首页</a></div></footer>
+</body>
+</html>
