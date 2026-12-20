@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0d19">
+  <title>AI 视频评测中心 · 我的个人网站</title>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./lab.css">
+  <script src="./lab.js" defer></script>
+  <script src="./video-lab.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">跳到正文</a>
+  <header class="site-header"><div class="shell sub-header">
+    <a class="brand" href="./index.html"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>我的个人网站</span></a>
+    <nav aria-label="页面导航"><a href="./index.html">首页</a><a href="./audio-lab.html">音频工作台</a><a href="./index.html#toolbox">AI 工具箱</a></nav>
+  </div></header>
+  <main class="shell sub-page" id="content" tabindex="-1">
+    <header class="page-intro"><h1>AI 视频评测中心</h1><p class="page-lead">A/B 对比、关键帧记录与人工评审。</p><p>选择 MP4、WebM 或 Ogg 视频，每个文件最多 100 MB。视频和关键帧在本地浏览器处理。</p></header>
+    <section class="card lab-card" aria-labelledby="videos-title">
+      <h2 id="videos-title">视频 A/B 对比</h2>
+      <div class="comparison-grid">
+        <div class="video-slot" data-video="A">
+          <label for="video-file-a">视频 A</label><input id="video-file-a" type="file" accept=".mp4,.webm,.ogv,video/mp4,video/webm,video/ogg">
+          <p class="status" role="status">尚未选择视频 A。</p>
+          <video controls playsinline preload="metadata" aria-label="视频 A"></video>
+          <div class="lab-actions"><button class="button button-secondary" type="button" data-capture disabled>记录 A 的当前帧</button></div>
+        </div>
+        <div class="video-slot" data-video="B">
+          <label for="video-file-b">视频 B</label><input id="video-file-b" type="file" accept=".mp4,.webm,.ogv,video/mp4,video/webm,video/ogg">
+          <p class="status" role="status">尚未选择视频 B。</p>
+          <video controls playsinline preload="metadata" aria-label="视频 B"></video>
+          <div class="lab-actions"><button class="button button-secondary" type="button" data-capture disabled>记录 B 的当前帧</button></div>
+        </div>
+      </div>
+      <div class="sync-bar">
+        <label><input type="checkbox" id="sync-enabled" disabled> 同步播放进度</label>
+        <div id="sync-controls" hidden>
+          <div class="lab-actions"><button class="button button-secondary" type="button" id="sync-play">播放两段</button><output id="sync-time">00:00.000</output></div>
+          <input type="range" id="sync-position" min="0" max="1" step=".01" value="0" aria-label="两段视频共同进度">
+          <p class="help">同步时使用共同进度，播放到较短视频结束。声音来自视频 A，关闭同步后可单独试听 B。</p>
+        </div>
+        <p class="status" id="video-sync-status" role="status"></p>
+      </div>
+    </section>
+    <div class="lab-grid lab-columns">
+      <div>
+        <section class="card lab-card" aria-labelledby="frames-title">
+          <h2 id="frames-title">关键帧与记录</h2>
+          <div class="form-stack"><label>下一帧备注<input id="frame-note" type="text" maxlength="160" placeholder="可选，例如画面抖动或主体变化"></label></div>
+          <p class="help">截图可在本次会话下载，时间码、文件名和备注可随报告导出。</p>
+          <p class="status" id="frame-status" role="status"></p>
+          <div class="frame-list" id="frame-list"></div>
+        </section>
+        <section class="card lab-card" aria-labelledby="video-report-title">
+          <h2 id="video-report-title">对比报告</h2>
+          <div class="lab-actions"><button class="button button-primary" type="button" id="video-generate">生成对比报告</button><button class="button button-secondary" type="button" id="video-text" disabled>下载 TXT</button><button class="button button-secondary" type="button" id="video-csv">导出 CSV</button></div>
+          <p class="status" id="video-report-status" role="status"></p>
+          <pre class="report" id="video-report" hidden></pre>
+        </section>
+      </div>
+      <section class="card lab-card" aria-labelledby="video-ratings-title">
+        <h2 id="video-ratings-title">人工评分</h2>
+        <p class="help">每项 0–5 分，允许半分。留空代表未评分；两段都评过的维度才参与差值比较。</p>
+        <form class="form-stack" id="video-form">
+          <div class="lab-stack" id="video-ratings"></div>
+          <label>镜头语言与音画一致性说明<textarea name="notes" rows="4" maxlength="4000" placeholder="补充评分依据、问题出现时间和对比结论"></textarea></label>
+          <p class="status" id="video-save-status" role="status">评分与说明仅保存到本机。</p>
+        </form>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer"><div class="shell footer-inner"><span>AI 视频评测中心</span><a href="./index.html#toolbox">返回工具箱</a></div></footer>
+</body>
+</html>

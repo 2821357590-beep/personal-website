@@ -36,7 +36,24 @@
 .lab-list { margin-block: .7rem 0; padding-left: 1.2rem; overflow-wrap: anywhere; }
 .lab-list li + li { margin-top: .5rem; }
 .lab-card .help + .lab-actions { margin-top: .5rem; }
+.comparison-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: .8rem; }
+.video-slot { min-width: 0; }
+.video-slot video { aspect-ratio: 16 / 9; margin-top: .7rem; border-radius: .65rem; background: #080c16; object-fit: contain; }
+.sync-bar { margin-top: 1rem; padding: .8rem; border: 1px solid var(--line); border-radius: .75rem; background: #0d1428; }
+.sync-bar label { display: flex; align-items: center; gap: .5rem; width: fit-content; }
+.sync-bar input[type="range"] { width: 100%; min-height: 2.25rem; accent-color: #aab9ff; }
+.sync-bar output { color: var(--accent); font-variant-numeric: tabular-nums; }
+.lab-columns { margin-top: 1rem; }
+.frame-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; margin-top: .75rem; }
+.frame-entry { min-width: 0; padding: .65rem; border: 1px solid var(--line); border-radius: .55rem; overflow-wrap: anywhere; }
+.frame-entry img { width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #090d19; }
+.frame-entry .button { min-height: 2.75rem; padding: .3rem .5rem; }
+.report { white-space: pre-wrap; overflow-wrap: anywhere; padding: .75rem; border: 1px solid var(--line); border-radius: .55rem; background: #0c1224; font: inherit; }
 
 @media (max-width: 51rem) {
   .lab-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 36rem) {
+  .comparison-grid, .frame-list { grid-template-columns: minmax(0, 1fr); }
 }
