@@ -3,18 +3,14 @@
   const form = document.querySelector("#audio-form");
   const ratings = document.querySelector("#audio-ratings");
   const output = document.querySelector("#audio-total");
-  const fileInput = document.querySelector("#audio-file");
-  const audio = document.querySelector("#audio-player");
-  const status = document.querySelector("#audio-status");
   const saveStatus = document.querySelector("#audio-save-status");
   const noteStatus = document.querySelector("#audio-note-status");
   const mark = document.querySelector("#audio-mark");
-  const canvas = document.querySelector(".wave-canvas");
-  const context = canvas.getContext("2d");
-  let fileName = "";
-  let objectUrl = "";
-  let peaks = [];
-  let selection = 0;
+  const $ = (id) => document.getElementById(`audio-${id}`);
+  const historyKey = "audio-rounds:v1";
+  const savedRounds = Lab.readLocal(historyKey, []);
+  let rounds = Array.isArray(savedRounds) ? savedRounds : [];
+  const tagLabels = new Map([["", "未分类"], ["good", "Good Case"], ["bad", "Bad Case"]]);
 
   const makeInput = (name, label, max, step, value) => {
     const input = document.createElement("input");
@@ -65,7 +61,7 @@
   }
   Lab.rememberForm(form, "audio-review:v1", showTotal);
 
-  function drawWave() {
+  function drawWave({ canvas, context, audio, peaks }) {
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
@@ -106,53 +102,99 @@
     return result;
   }
 
-  fileInput.addEventListener("change", async () => {
-    const file = fileInput.files[0];
-    if (!file) return;
-    const error = Lab.checkFile(file, ["mp3", "wav"], ["audio/mpeg", "audio/mp3", "audio/x-mp3", "audio/wav", "audio/x-wav", "audio/wave", "audio/vnd.wave", "application/octet-stream"], 30);
-    fileInput.value = "";
-    if (error) {
-      status.textContent = `${error}${fileName ? " 当前样本仍可使用。" : ""}`;
+  function deck(prefix) {
+    const fileInput = $(`${prefix}file`);
+    const audio = $(`${prefix}player`);
+    const status = $(`${prefix}status`);
+    const canvas = $(`${prefix}wave`);
+    const state = { audio, canvas, context: canvas.getContext("2d"), fileName: "", url: "", peaks: [], selection: 0, ready: false };
+    const draw = () => drawWave(state);
+
+    fileInput.addEventListener("change", async () => {
+      const file = fileInput.files[0];
+      if (!file) return;
+      fileInput.value = "";
+      const error = Lab.checkFile(file, ["mp3", "wav"], ["audio/mpeg", "audio/mp3", "audio/x-mp3", "audio/wav", "audio/x-wav", "audio/wave", "audio/vnd.wave", "application/octet-stream"], 30);
+      if (error) {
+        status.textContent = `${error}${state.ready ? " 当前样本仍可使用。" : ""}`;
+        status.classList.add("error");
+        return;
+      }
+      const loadId = ++state.selection;
+      if (state.url) URL.revokeObjectURL(state.url);
+      state.url = URL.createObjectURL(file);
+      state.fileName = file.name;
+      state.peaks = [];
+      state.ready = false;
+      updatePlayback();
+      audio.src = state.url;
+      draw();
+      status.classList.remove("error");
+      status.textContent = `正在读取 ${file.name}…`;
+      if (readRatings().some(({ score }) => Number.isFinite(score)) || form.elements.notes.value || form.elements.issues.value) {
+        noteStatus.textContent = "已保留评分和备注。请确认它们是否适用于本次对照。";
+      }
+      try {
+        const decoder = new OfflineAudioContext(1, 1, 12000);
+        const decoded = await decoder.decodeAudioData(await file.arrayBuffer());
+        if (loadId !== state.selection || audio.error) return;
+        state.peaks = waveform(decoded);
+        draw();
+        status.textContent = `${file.name} · ${Lab.timecode(decoded.duration)} · 波形已就绪`;
+      } catch {
+        if (loadId === state.selection && !audio.error) status.textContent = `${file.name} 的波形无法解码，可以尝试使用播放器。`;
+      }
+    });
+    audio.addEventListener("loadedmetadata", () => {
+      state.ready = Number.isFinite(audio.duration) && audio.duration > 0;
+      updatePlayback();
+      draw();
+    });
+    audio.addEventListener("timeupdate", draw);
+    audio.addEventListener("error", () => {
+      if (!state.fileName) return;
+      state.ready = false;
+      state.fileName = "";
+      state.peaks = [];
+      updatePlayback();
+      draw();
       status.classList.add("error");
+      status.textContent = "浏览器无法播放此音频，请检查文件或换一个 MP3 / WAV。";
+    });
+    new ResizeObserver(draw).observe(canvas);
+    return state;
+  }
+
+  const target = deck("");
+  const reference = deck("reference-");
+
+  function updatePlayback() {
+    mark.disabled = !target.ready;
+    $("to-reference").disabled = $("to-target").disabled = !(target.ready && reference.ready);
+  }
+
+  async function switchAudio(from, to, label) {
+    if (!from.ready || !to.ready) return;
+    from.audio.pause();
+    const time = Math.min(from.audio.currentTime, to.audio.duration);
+    to.audio.currentTime = time;
+    if (time >= to.audio.duration) {
+      $("compare-status").textContent = `${label}长度不足以播放此时间点，已定位到末尾。`;
       return;
     }
-    const loadId = ++selection;
-    if (objectUrl) URL.revokeObjectURL(objectUrl);
-    objectUrl = URL.createObjectURL(file);
-    fileName = file.name;
-    peaks = [];
-    mark.disabled = true;
-    audio.src = objectUrl;
-    drawWave();
-    status.classList.remove("error");
-    status.textContent = `正在读取 ${file.name}…`;
-    const wasReviewed = readRatings().some(({ score }) => Number.isFinite(score)) || form.elements.notes.value || form.elements.issues.value;
-    if (wasReviewed) noteStatus.textContent = "已保留当前评分和备注。请确认它们是否适用于新样本。";
     try {
-      const decoder = new OfflineAudioContext(1, 1, 12000);
-      const decoded = await decoder.decodeAudioData(await file.arrayBuffer());
-      if (loadId !== selection || audio.error) return;
-      peaks = waveform(decoded);
-      drawWave();
-      status.textContent = `${file.name} · ${Lab.timecode(decoded.duration)} · 波形已就绪`;
-    } catch {
-      if (loadId === selection && !audio.error) status.textContent = `${file.name} 的波形无法解码，可以尝试使用播放器。`;
-    }
-  });
+      await to.audio.play();
+      $("compare-status").textContent = `从 ${Lab.timecode(time)} 开始试听${label}。`;
+    } catch { $("compare-status").textContent = `已定位${label}，可用播放器开始播放。`; }
+  }
 
-  audio.addEventListener("loadedmetadata", () => { mark.disabled = false; drawWave(); });
-  audio.addEventListener("timeupdate", drawWave);
-  audio.addEventListener("error", () => {
-    if (!fileName) return;
-    mark.disabled = true;
-    fileName = "";
-    status.classList.add("error");
-    status.textContent = "浏览器无法播放此音频，请检查文件或换一个 MP3 / WAV。";
-  });
-  new ResizeObserver(drawWave).observe(canvas);
+  target.audio.addEventListener("play", () => reference.audio.pause());
+  reference.audio.addEventListener("play", () => target.audio.pause());
+  $("to-reference").addEventListener("click", () => switchAudio(target, reference, "参考音频"));
+  $("to-target").addEventListener("click", () => switchAudio(reference, target, "待测音频"));
 
   mark.addEventListener("click", () => {
-    const added = Lab.appendText(form.elements.issues, `[${Lab.timecode(audio.currentTime)}] `);
+    const added = Lab.appendText(form.elements.issues, `[${Lab.timecode(target.audio.currentTime)}] `);
     noteStatus.textContent = added ? "已插入当前时间点。" : "问题记录已达到长度限制。";
   });
 
@@ -163,6 +205,12 @@
     noteStatus.textContent = "已清空评测内容。";
   });
 
+  $("equal-weights").addEventListener("click", () => {
+    rows.forEach(({ weight }) => { weight.value = "1"; });
+    form.dispatchEvent(new Event("input"));
+    saveStatus.textContent += " 已应用等权重。";
+  });
+
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     const scores = readRatings();
@@ -170,8 +218,99 @@
     const numberOrBlank = (number) => Number.isFinite(number) ? number : "";
     Lab.downloadCsv("audio-evaluation.csv", [
       ["样本", "维度", "人工分数(0–5)", "权重", "加权总分(0–5)", "备注", "问题记录"],
-      ...scores.map(({ dimension, score, weight }, i) => [fileName, dimension, numberOrBlank(score), numberOrBlank(weight), value?.toFixed(2) ?? "", i === 0 ? form.elements.notes.value : "", i === 0 ? form.elements.issues.value : ""])
+      ...scores.map(({ dimension, score, weight }, i) => [target.fileName, dimension, numberOrBlank(score), numberOrBlank(weight), value?.toFixed(2) ?? "", i === 0 ? form.elements.notes.value : "", i === 0 ? form.elements.issues.value : ""])
     ]);
     saveStatus.textContent = "已生成 CSV，查看浏览器的下载记录。";
   });
+
+  function filteredRounds() {
+    const search = $("history-search").value.trim().toLowerCase();
+    const tag = $("history-tag").value;
+    const sorted = rounds.filter((round) => (tag === "all" || round.tag === tag) &&
+      (!search || [round.reviewer, round.target, round.reference].some((value) => value.toLowerCase().includes(search))));
+    return sorted.sort((a, b) => $("history-sort").value === "score" ? b.total - a.total || b.time.localeCompare(a.time) : b.time.localeCompare(a.time) || b.id.localeCompare(a.id));
+  }
+
+  function historyStats(records) {
+    const format = (value) => value.toFixed(2);
+    const average = records.reduce((sum, { total }) => sum + total, 0) / records.length;
+    const tagged = (tag) => records.filter((record) => record.tag === tag).length;
+    return records.length ? `${records.length} 轮 · 平均 ${format(average)} / 5 · Good Case ${tagged("good")} · Bad Case ${tagged("bad")}` : "当前条件下没有评测轮次。";
+  }
+
+  function saveHistory(message) {
+    $("history-status").textContent = Lab.writeLocal(historyKey, rounds) ? message : `${message} 本机存储不可用，请先导出。`;
+    renderHistory();
+  }
+
+  function restoreRound(round) {
+    for (const [name, value] of Object.entries({ reviewer: round.reviewer, reviewedAt: round.time, round: round.round, tag: round.tag, notes: round.notes, issues: round.issues })) form.elements[name].value = value;
+    round.scores.forEach(({ score, weight }, index) => {
+      if (!rows[index]) return;
+      rows[index].score.value = score ?? "";
+      rows[index].weight.value = weight ?? 1;
+    });
+    form.dispatchEvent(new Event("input"));
+    form.elements.reviewer.focus();
+    $("history-status").textContent = "已载入评分和备注。音频文件需重新选择，历史记录保持原样。";
+  }
+
+  function renderHistory() {
+    const records = filteredRounds();
+    $("history-summary").textContent = historyStats(records);
+    $("history-csv").disabled = $("history-report").disabled = !records.length;
+    const list = $("history-rows");
+    list.replaceChildren();
+    for (const round of records) {
+      const row = Lab.element("tr");
+      const actions = Lab.element("td");
+      const load = Lab.element("button", "载入评分", "button button-secondary");
+      const remove = Lab.element("button", "删除", "button button-secondary");
+      load.addEventListener("click", () => restoreRound(round));
+      remove.addEventListener("click", () => {
+        if (!window.confirm("删除这条已保存的评测轮次？")) return;
+        rounds = rounds.filter(({ id }) => id !== round.id);
+        saveHistory("已删除评测轮次。");
+      });
+      const controls = Lab.element("div", undefined, "history-actions");
+      controls.append(load, remove);
+      actions.append(controls);
+      row.append(Lab.element("td", `第 ${round.round} 轮\n${round.reviewer || "未填写人员"}\n${round.time.replace("T", " ")}`),
+        Lab.element("td", `${round.target || "未选待测"}\n参考：${round.reference || "未选"}\n${tagLabels.get(round.tag)}`), Lab.element("td", `${round.total.toFixed(2)} / 5`), actions);
+      list.append(row);
+    }
+  }
+
+  $("save-round").addEventListener("click", () => {
+    if (!form.reportValidity()) return;
+    if (rounds.length >= 60) { saveStatus.textContent = "已达到 60 轮。请先导出并删除无需保留的记录。"; return; }
+    const scores = readRatings();
+    const { value } = Lab.weighted(scores);
+    if (value === null) { saveStatus.textContent = "请至少填写一项权重大于 0 的有效评分。"; return; }
+    const now = new Date();
+    const localTime = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    const round = {
+      id: `${now.getTime()}-${performance.now()}`, round: form.elements.round.valueAsNumber,
+      reviewer: form.elements.reviewer.value.trim(), time: form.elements.reviewedAt.value || localTime,
+      tag: form.elements.tag.value, notes: form.elements.notes.value, issues: form.elements.issues.value,
+      target: target.fileName, reference: reference.fileName, scores, total: value
+    };
+    rounds.push(round);
+    saveHistory("已保存评测轮次。");
+    saveStatus.textContent = "已保存轮次，详情见下方历史。";
+  });
+
+  for (const id of ["history-search", "history-tag", "history-sort"]) $(id).addEventListener("input", renderHistory);
+  $("history-csv").addEventListener("click", () => {
+    Lab.downloadCsv("audio-review-history.csv", [["轮次", "人员", "评测时间", "待测样本", "参考样本", "案例标签", "加权总分", "维度", "分数", "权重", "备注", "问题"],
+      ...filteredRounds().flatMap((round) => round.scores.map(({ dimension, score, weight }, i) => [round.round, round.reviewer, round.time, round.target, round.reference, tagLabels.get(round.tag), round.total.toFixed(2), dimension, Number.isFinite(score) ? score : null, weight, i ? "" : round.notes, i ? "" : round.issues]))]);
+  });
+  $("history-report").addEventListener("click", () => {
+    const records = filteredRounds();
+    const summary = ["音频人工评测报告", historyStats(records), "跨轮均值等权汇总各轮总分，个别轮次的维度权重可能不同。", "",
+      ...records.flatMap((round) => [`第 ${round.round} 轮｜${round.time}｜${round.reviewer || "未填写人员"}｜${tagLabels.get(round.tag)}`, `待测：${round.target || "未选"}；参考：${round.reference || "未选"}；得分：${round.total.toFixed(2)} / 5`,
+        ...round.scores.map(({ dimension, score, weight }) => `${dimension}：${Number.isFinite(score) ? score : "未评分"}（权重 ${weight}）`), `备注：${round.notes || "—"}`, `问题：${round.issues || "—"}`, ""])].join("\n");
+    Lab.download("audio-review-report.txt", summary, "text/plain;charset=utf-8");
+  });
+  renderHistory();
 })();

@@ -27,6 +27,8 @@
 .lab-card :is(audio, video) { display: block; width: 100%; }
 .wave-canvas { display: block; width: 100%; height: clamp(7rem, 16vw, 11rem); border: 1px solid var(--line); border-radius: .65rem; background: #0c1328; }
 .audio-player { margin-top: .8rem; }
+.audio-reference { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.history-actions { display: flex; flex-wrap: wrap; gap: .35rem; }
 .rating-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(4.55rem, 5rem) minmax(4.55rem, 5rem); gap: .45rem; align-items: center; }
 .rating-row + .rating-row { border-top: 1px solid var(--line); padding-top: .5rem; }
 .rating-row .help { font-size: .85rem; }

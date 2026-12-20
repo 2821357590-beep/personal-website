@@ -21,14 +21,25 @@
     <div class="lab-grid">
       <div>
         <section class="card lab-card" aria-labelledby="sample-title">
-          <h2 id="sample-title">音频样本</h2>
-          <label for="audio-file">选择 MP3 或 WAV（最多 30 MB）</label>
+          <h2 id="sample-title">音频样本对照</h2>
+          <label for="audio-file">待测音频 · MP3 或 WAV（最多 30 MB）</label>
           <input id="audio-file" type="file" accept=".mp3,.wav,audio/mpeg,audio/wav,audio/x-wav" aria-describedby="audio-status">
           <p class="status" id="audio-status" role="status">尚未选择样本。</p>
           <div class="audio-player lab-stack">
-            <canvas class="wave-canvas" aria-hidden="true"></canvas>
-            <audio id="audio-player" controls preload="metadata" aria-label="音频播放器"></audio>
+            <canvas class="wave-canvas" id="audio-wave" aria-hidden="true"></canvas>
+            <audio id="audio-player" controls preload="metadata" aria-label="待测音频播放器"></audio>
           </div>
+          <div class="audio-reference">
+            <label for="audio-reference-file">参考音频 · MP3 或 WAV（最多 30 MB）</label>
+            <input id="audio-reference-file" type="file" accept=".mp3,.wav,audio/mpeg,audio/wav,audio/x-wav" aria-describedby="audio-reference-status">
+            <p class="status" id="audio-reference-status" role="status">尚未选择参考音频。</p>
+            <div class="audio-player lab-stack">
+              <canvas class="wave-canvas" id="audio-reference-wave" aria-hidden="true"></canvas>
+              <audio id="audio-reference-player" controls preload="metadata" aria-label="参考音频播放器"></audio>
+            </div>
+          </div>
+          <div class="lab-actions"><button class="button button-secondary" id="audio-to-reference" type="button" disabled>从待测位置试听参考</button><button class="button button-secondary" id="audio-to-target" type="button" disabled>从参考位置试听待测</button></div>
+          <p class="status" id="audio-compare-status" role="status"></p>
         </section>
         <section class="card lab-card" aria-labelledby="audio-notes-title">
           <h2 id="audio-notes-title">备注与问题记录</h2>
@@ -44,13 +55,27 @@
         <h2 id="audio-rating-title">人工评分</h2>
         <p class="help" id="audio-rating-help">每项 0–5 分，允许半分。权重为 0 时，该项不计入总分。空白表示未评分。</p>
         <form class="form-stack" id="audio-form" aria-describedby="audio-rating-help">
+          <div class="filter-row">
+            <label>评测人员<input name="reviewer" maxlength="100" placeholder="选填"></label>
+            <label>评测时间<input name="reviewedAt" type="datetime-local"></label>
+            <label>轮次<input name="round" type="number" min="1" max="999" value="1" required></label>
+            <label>案例标签<select name="tag"><option value="">未分类</option><option value="good">Good Case</option><option value="bad">Bad Case</option></select></label>
+          </div>
           <div class="lab-stack" id="audio-ratings"></div>
           <div class="score-panel"><span>加权总分</span><output id="audio-total" aria-live="polite">待评分</output></div>
-          <div class="lab-actions"><button class="button button-primary" type="submit">导出评分 CSV</button><button class="button button-secondary" type="button" id="audio-clear">清空评测</button></div>
+          <div class="lab-actions"><button class="button button-primary" type="button" id="audio-save-round">保存评测轮次</button><button class="button button-secondary" type="submit">导出评分 CSV</button><button class="button button-secondary" type="button" id="audio-equal-weights">使用等权重</button><button class="button button-secondary" type="button" id="audio-clear">清空评测</button></div>
           <p class="status" id="audio-save-status" role="status">评分和备注仅保存在当前浏览器。</p>
         </form>
       </section>
     </div>
+    <section class="card lab-card lab-columns" aria-labelledby="audio-history-title">
+      <h2 id="audio-history-title">多轮评测记录</h2>
+      <p class="help" id="audio-history-summary">还没有已保存的评测轮次。</p>
+      <div class="filter-row"><label>评测人员或样本<input id="audio-history-search" type="search" maxlength="100"></label><label>案例标签<select id="audio-history-tag"><option value="all">全部</option><option value="good">Good Case</option><option value="bad">Bad Case</option><option value="">未分类</option></select></label><label>排序<select id="audio-history-sort"><option value="recent">按评测时间（最新）</option><option value="score">按总分（最高）</option></select></label></div>
+      <div class="scroll-table" tabindex="0" role="region" aria-label="音频评测历史"><table class="lab-table"><thead><tr><th scope="col">评测轮次</th><th scope="col">样本 / 标签</th><th scope="col">加权得分</th><th scope="col">操作</th></tr></thead><tbody id="audio-history-rows"></tbody></table></div>
+      <div class="lab-actions"><button class="button button-secondary" id="audio-history-csv" type="button" disabled>导出筛选结果 CSV</button><button class="button button-secondary" id="audio-history-report" type="button" disabled>下载筛选报告 TXT</button></div>
+      <p class="status" id="audio-history-status" role="status"></p>
+    </section>
   </main>
   <footer class="site-footer"><div class="shell footer-inner"><span>AI 音频评测工作台</span><a href="./index.html#toolbox">返回工具箱</a></div></footer>
 </body>
