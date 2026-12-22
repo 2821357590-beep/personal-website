@@ -108,7 +108,7 @@
     const audio = $(`${prefix}player`);
     const status = $(`${prefix}status`);
     const canvas = $(`${prefix}wave`);
-    const state = { audio, canvas, context: canvas.getContext("2d"), fileName: "", url: "", peaks: [], selection: 0, ready: false };
+    const state = { audio, canvas, context: canvas.getContext("2d"), file: null, fileName: "", url: "", peaks: [], selection: 0, ready: false };
     const draw = () => drawWave(state);
 
     fileInput.addEventListener("change", async () => {
@@ -124,6 +124,8 @@
       const loadId = ++state.selection;
       if (state.url) URL.revokeObjectURL(state.url);
       state.url = URL.createObjectURL(file);
+      state.file = file;
+      comparison.refresh();
       state.fileName = file.name;
       state.peaks = [];
       state.ready = false;
@@ -171,6 +173,21 @@
 
   const target = deck("");
   const reference = deck("reference-");
+  const annotationDeck = (side) => side === "B" ? reference : target;
+  const annotationSample = (side) => {
+    const deck = annotationDeck(side);
+    return { file: deck.file, player: deck.audio };
+  };
+  const annotations = AnnotationWorkbench.mount($("annotations"), {
+    kind: "audio", sideLabel: "A 为待测，B 为参考", sample: annotationSample, analyze: AnnotationWorkbench.audio,
+    player: (run) => {
+      const deck = annotationDeck(run.side);
+      return deck.file && deck.ready && AnnotationData.identity(deck.file).key === run.media.key ? deck.audio : null;
+    },
+    scores: () => ({ scores: readRatings(), total: Lab.weighted(readRatings()).value }), comparison: () => comparison.output()
+  });
+  AnnotationModels.mountAudio(annotations);
+  const comparison = AnnotationComparison.mount(annotations, { kind: "audio", sample: annotationSample });
 
   function updatePlayback() {
     mark.disabled = !target.ready;

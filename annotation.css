@@ -1,0 +1,25 @@
+.ann-settings, .ann-history, .ann-exports, .ann-edit { margin-block: 1rem; }
+.ann-settings summary { cursor: pointer; font-weight: 700; }
+.ann-settings > :not(summary) { margin-block-start: .65rem; }
+.ann-settings textarea { width: 100%; font-family: ui-monospace, monospace; }
+.annotation-workbench progress { display: block; width: 100%; }
+.annotation-workbench progress[hidden] { display: none; }
+.ann-rail { position: relative; min-height: 2.1rem; margin: .75rem .5rem; border-block: 1px solid var(--line, #dfd5bf); }
+.ann-rail button.ann-marker {
+  position: absolute; inset-block: .3rem; min-width: .34rem; min-height: 0; max-width: 100%;
+  padding: 0; border: 1px solid currentColor; background: #b9c7cc; color: #2f566a; border-radius: .2rem;
+}
+.ann-rail button[data-risk="高"] { background: #d4a39a; color: #8b3828; }
+.ann-rail button:focus-visible { z-index: 2; border: 2px solid currentColor; }
+.ann-edit { padding: .9rem; border: 1px solid var(--line, #dfd5bf); border-radius: .75rem; }
+.ann-check { display: inline-flex; align-items: center; gap: .35rem; }
+.ann-check input, .ann-table input[type="checkbox"] { width: auto; }
+.ann-table td:nth-child(2) { min-width: 12rem; overflow-wrap: anywhere; }
+.ann-table td:nth-child(3) { min-width: 7.5rem; }
+.ann-table td:nth-child(4) { min-width: 5.5rem; }
+.ann-tools { margin-block: .9rem; }
+.ann-tools h3 { margin-block: .55rem; }
+.ann-tools textarea { width: 100%; }
+.ann-tools output { display: block; overflow-wrap: anywhere; white-space: pre-line; }
+.ann-summary { display: grid; gap: .55rem; padding-inline-start: 1.2rem; }
+.annotation-workbench button { max-width: 100%; overflow-wrap: anywhere; }

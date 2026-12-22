@@ -91,9 +91,11 @@ function durationFromPackets(core, stream, offset) {
   return latest;
 }
 
-async function openFile(file) {
-  const extension = /\.(mp4|mov|webm)$/i.exec(file?.name ?? "")?.[1].toLowerCase();
-  if (!extension || !file.size || file.size > MAX_FILE_BYTES) throw new Error("请选择不超过 220 MiB 的 MP4、MOV 或 WebM 视频。");
+async function openFile(file, audioOnly) {
+  const extension = (audioOnly ? /\.(mp3|wav)$/i : /\.(mp4|mov|webm)$/i).exec(file?.name ?? "")?.[1].toLowerCase();
+  if (!extension || !file.size || file.size > (audioOnly ? 30 * 1024 * 1024 : MAX_FILE_BYTES)) {
+    throw new Error(audioOnly ? "请选择不超过 30 MiB 的 MP3 或 WAV。" : "请选择不超过 220 MiB 的 MP4、MOV 或 WebM 视频。");
+  }
   const core = await loadCore();
   send({ type: "progress", phase: "正在检查视频流和音轨", percent: null });
   const fs = core.FS;
@@ -109,24 +111,26 @@ async function openFile(file) {
     let metadata;
     try { metadata = JSON.parse(output.join("\n")); } catch { throw new Error("无法解析媒体元数据，请确认视频可以正常播放。"); }
     const format = String(metadata.format?.format_name || "").split(",");
-    const recognized = extension === "webm" ? format.includes("webm") : format.includes("mov") || format.includes("mp4");
-    if (!recognized) throw new Error("文件内容与 MP4、MOV 或 WebM 容器不符，请检查原视频。");
+    const recognized = audioOnly || extension === "webm" ? format.includes(extension) : format.includes("mov") || format.includes("mp4");
+    if (!recognized) throw new Error("文件实际容器与扩展名不符，请检查源文件。");
     const streams = Array.isArray(metadata.streams) ? metadata.streams : [];
     const video = streams.find((stream) => stream.codec_type === "video" && !stream.disposition?.attached_pic);
-    if (!video) throw new Error("文件不包含可识别的视频流。");
+    if (!audioOnly && !video) throw new Error("文件不包含可识别的视频流。");
     const audioTracks = streams.filter((stream) => stream.codec_type === "audio");
     const audio = audioTracks.find((stream) => stream.disposition?.default) ?? audioTracks[0];
+    if (audioOnly && !audio) throw new Error("没有找到可用音轨。");
+    const primary = audioOnly ? audio : video;
     const origin = finite(metadata.format.start_time) ?? 0;
-    let duration = Math.max(finite(metadata.format.duration) ?? 0, (finite(video.duration) ?? 0) + Math.max(0, (finite(video.start_time) ?? origin) - origin));
+    let duration = Math.max(finite(metadata.format.duration) ?? 0, (finite(primary.duration) ?? 0) + Math.max(0, (finite(primary.start_time) ?? origin) - origin));
     if (!duration) {
       send({ type: "progress", phase: "文件未记录时长，正在扫描视频时间戳", percent: null });
-      duration = durationFromPackets(core, video.index, origin);
+      duration = durationFromPackets(core, primary.index, origin);
     }
     const durationMs = Math.round(duration * 1000);
     if (!durationMs || durationMs > MAX_DURATION_MS) throw new Error("文件时长无法确定，或超过本工作台 30 分钟上限。");
     const info = {
       name: file.name, bytes: file.size, lastModified: file.lastModified, format: metadata.format.format_name,
-      video: { codec: video.codec_name, width: video.width, height: video.height, durationMs },
+      video: { codec: video?.codec_name, width: video?.width, height: video?.height, durationMs },
       audio: audio ? {
         index: audio.index, trackCount: audioTracks.length, codec: audio.codec_name, sampleRate: Number(audio.sample_rate) || null,
         channels: audio.channels || null, layout: audio.channel_layout ?? null,
@@ -201,7 +205,7 @@ function validateRange(range, full) {
   return { startMs, endMs, mode: "segment" };
 }
 
-async function analyze(range, full) {
+async function analyze(range, full, settings) {
   const selection = validateRange(range, full);
   const core = await loadCore();
   const { sampleRate: rate, channels } = audioMeta.audio;
@@ -211,7 +215,7 @@ async function analyze(range, full) {
   // Full runs read until end-of-stream. The one-second allowance accommodates container rounding and encoder padding.
   const cap = full ? Math.min(last + rate, Math.floor(MAX_PCM_SAMPLES / channels)) : last;
   if ((last - first) * channels > MAX_PCM_SAMPLES) throw new Error("预计样本数超过 3.6 亿。请选择较短片段分析。");
-  const analyzer = QualityDsp.create({ rate, channels, startFrame: first, endFrame: cap });
+  const analyzer = QualityDsp.create({ rate, channels, startFrame: first, endFrame: cap, settings });
   send({ type: "progress", phase: "离线解码并分块分析 PCM", percent: 0 });
   decode(core, { rate, channels, format: "f32le", codec: "pcm_f32le", bytesPerSample: 4, first, last: cap, stopMs: full ? null : selection.endMs,
     max: full ? cap : last + rate, phase: "离线解码并分块分析 PCM" }, (bytes) => {
@@ -243,12 +247,34 @@ async function preview(range) {
   return wav.buffer.slice(0, 44 + used);
 }
 
+async function modelInput(range) {
+  const { startMs, endMs } = validateRange(range, false);
+  if (endMs - startMs > 60000) throw new Error("单次模型输入上限 60 秒，请缩短选区。");
+  const core = await loadCore();
+  const rate = 16000, first = Math.round(startMs * rate / 1000), last = Math.round(endMs * rate / 1000);
+  const samples = new Float32Array(last - first);
+  let used = 0;
+  decode(core, { rate, channels: 1, format: "f32le", codec: "pcm_f32le", bytesPerSample: 4,
+    first, last, stopMs: endMs, max: last + rate, phase: "正在准备本机音频模型输入" }, (bytes) => {
+    const aligned = bytes.byteOffset % 4 === 0 ? bytes : bytes.slice();
+    const frames = new Float32Array(aligned.buffer, aligned.byteOffset, aligned.byteLength / 4);
+    samples.set(frames, used);
+    used += frames.length;
+  });
+  if (!used) throw new Error("选区中没有可用声音样本。");
+  return samples.slice(0, used);
+}
+
 self.onmessage = async ({ data }) => {
   if (active !== undefined) return;
   active = data.job;
   try {
-    if (data.type === "open") send({ type: "media", info: await openFile(data.file) });
-    else if (data.type === "analyze") send({ type: "result", report: await analyze(data.range, data.full === true) });
+    if (data.type === "open") send({ type: "media", info: await openFile(data.file, data.audioOnly === true) });
+    else if (data.type === "analyze") send({ type: "result", report: await analyze(data.range, data.full === true, data.settings) });
+    else if (data.type === "model-input") {
+      const samples = await modelInput(data.range);
+      send({ type: "model-input", samples }, [samples.buffer]);
+    }
     else if (data.type === "preview") {
       const wav = await preview(data.range);
       send({ type: "preview", wav }, [wav]);

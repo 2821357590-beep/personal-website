@@ -7,7 +7,13 @@
   <title>AI 视频评测中心 · 我的个人网站</title>
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./lab.css">
+  <link rel="stylesheet" href="./annotation.css">
   <script src="./lab.js" defer></script>
+  <script src="./annotation-data.js" defer></script>
+  <script src="./annotation-workbench.js" defer></script>
+  <script src="./annotation-video.js" defer></script>
+  <script src="./annotation-models.js" defer></script>
+  <script src="./annotation-comparison.js" defer></script>
   <script src="./video-lab.js" defer></script>
   <script src="./script.js" defer></script>
 </head>
@@ -47,6 +53,7 @@
         <p class="status" id="video-sync-status" role="status"></p>
       </div>
     </section>
+    <section class="card lab-card lab-columns annotation-workbench" id="video-annotations" aria-label="视频自动标注"></section>
     <div class="lab-grid lab-columns">
       <div>
         <section class="card lab-card" aria-labelledby="frames-title">

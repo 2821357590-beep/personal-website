@@ -171,5 +171,5 @@ window.Lab = (() => {
     container.append(list);
   }
 
-  return { readLocal, writeLocal, isObject, checkFile, download, downloadCsv, timecode, appendText, weighted, rememberForm, readCsv, element, bars };
+  return { readLocal, writeLocal, isObject, checkFile, download, downloadCsv, timecode, appendText, weighted, rememberForm, parseCsv, readCsv, element, bars };
 })();

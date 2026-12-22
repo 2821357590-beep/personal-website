@@ -8,6 +8,9 @@
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./lab.css">
   <script src="./lab.js" defer></script>
+  <script src="./annotation-data.js" defer></script>
+  <script src="./annotation-workbench.js" defer></script>
+  <script src="./annotation-reporting.js" defer></script>
   <script src="./benchmark.js" defer></script>
   <script src="./script.js" defer></script>
 </head>
@@ -92,6 +95,7 @@
         <div class="lab-actions"><button class="button button-secondary" type="button" id="bench-record-prev" disabled>上一页</button><button class="button button-secondary" type="button" id="bench-record-next" disabled>下一页</button><span id="bench-record-page" role="status"></span></div>
       </section>
     </div>
+    <section class="card lab-card lab-columns" data-annotation-summary="benchmark" aria-label="自动标注统计"></section>
   </main>
   <footer class="site-footer"><div class="shell footer-inner"><span>AI Benchmark Lab</span><a href="./toolbox.html">返回工具箱</a></div></footer>
 </body>

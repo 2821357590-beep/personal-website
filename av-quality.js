@@ -5,7 +5,7 @@
   const element = Lab.element;
   const storageKey = "av-quality-reports:v1";
   const dimensionLabels = ["基础音质", "音频清晰度", "底噪控制", "动态范围", "音量稳定性", "音频连续性"];
-  const types = { clipping: "连续削波", silence: "静音区间", dropout: "疑似中断 / 恢复", recovery: "长静音后恢复", transient: "疑似爆音 / 脉冲", low: "音量过低", high: "音量过高", noise: "疑似底噪", hiss: "高频嘶声线索", "low-frequency": "低频持续成分", hum: "疑似工频干扰" };
+  const types = { clipping: "连续削波", silence: "静音区间", dropout: "疑似中断 / 恢复", recovery: "长静音后恢复", transient: "疑似爆音 / 脉冲", low: "音量过低", high: "音量过高", noise: "疑似底噪", hiss: "高频嘶声线索", "low-frequency": "低频持续成分", hum: "疑似工频干扰", "level-jump": "疑似音量突变" };
   const validFileTypes = ["video/mp4", "video/quicktime", "video/x-quicktime", "video/mov", "video/webm", "application/mp4", "application/octet-stream"];
   const fileInput = $("file"), video = $("video"), listen = $("listen"), form = $("range"), reviewForm = $("review"), scoreForm = $("scoring");
   const navigationCanvases = [$("wave"), $("levels"), $("spectrum")];
@@ -19,6 +19,15 @@
   let videoStopMs = null, animation = 0;
   const pageSize = 12;
   const readable = (time) => Lab.timecode(time / 1000);
+  const annotations = AnnotationWorkbench.mount($("annotations"), {
+    kind: "sound-check",
+    player: (run) => picked && AnnotationData.identity(picked).key === run.media.key && nativeReady() ? video : null,
+    canAudition: (run) => picked && AnnotationData.identity(picked).key === run.media.key && Boolean(info?.audio),
+    audition: (selection, loop) => audition({ ...selection, endMs: Math.min(info.video.durationMs, selection.endMs) }, loop),
+    updated: syncStructuredReview,
+    scores: () => current ? { ...Lab.weighted(current.manual.scores), scores: current.manual.scores } : null
+  });
+  let annotationRun = null;
   const fixed = (ms) => (ms / 1000).toFixed(3);
   const db = (value, suffix = " dBFS") => Number.isFinite(value) ? `${value.toFixed(1)}${suffix}` : "—";
   const number = (value) => (value ?? 0).toLocaleString("zh-CN");
@@ -138,7 +147,7 @@
     const logical = task;
     waiting = task.type !== "open" && workerFile !== picked ? task : null;
     const next = waiting ? { type: "open" } : task;
-    running = { id: ++seq, logical };
+    running = { id: ++seq, logical, started: performance.now() };
     try {
       if (!worker) worker = makeWorker();
       setProgress(next.type === "open" ? "正在准备媒体探测" : "正在准备离线处理", null);
@@ -164,6 +173,8 @@
     if (data.type === "progress") { setProgress(data.phase, data.percent); return; }
     if (data.type === "error") { fail(data.message); return; }
     const continuation = waiting;
+    const elapsedMs = Math.round(performance.now() - running.started);
+    const annotationTemplate = running.logical.template;
     waiting = running = null;
     $("progress-box").hidden = true;
     if (data.type === "media") {
@@ -175,6 +186,7 @@
     }
     if (data.type === "result") {
       const record = { id: crypto.randomUUID?.() ?? `${Date.now()}-${performance.now()}`, when: new Date().toISOString(), ...data.report,
+        annotationTemplate: annotationTemplate ?? annotations.template(), annotationElapsedMs: elapsedMs,
         manual: { reviews: {}, scores: dimensionLabels.map(() => ({ score: null, weight: 1 })), notes: "" } };
       if (history.length === 8) {
         current = draft = record;
@@ -286,9 +298,9 @@
     catch { status($("preview-state"), "视频无法跳转，可使用本地音频试听。", true); }
   }
 
-  function audition(selection) {
+  function audition(selection, loop = false) {
     if (!selection || running || !info?.audio) return;
-    stopVideo(); listen.pause();
+    stopVideo(); listen.pause(); listen.loop = loop;
     if (!nativeReady()) { dispatch({ type: "preview", range: selection }); return; }
     seek(selection.startMs);
     videoStopMs = selection.endMs;
@@ -468,17 +480,56 @@
       scoreForm.elements.notes.value = current.manual.notes ?? "";
       showScoreResult();
     }
-    showMetrics(); showEvent(); showEvents(); showHistory();
+    showMetrics(); showEvent(); showEvents(); showHistory(); showAnnotations();
     if (current?.selection.mode === "segment") focusRange(current.selection);
     else { $("zoom").value = "1"; resizeView(true); }
     enable();
+  }
+
+  function showAnnotations() {
+    if (!current) { annotationRun = null; annotations.register(null); return; }
+    const existing = AnnotationWorkbench.read().find(({ id }) => id === current.id);
+    if (existing) { annotationRun = existing; annotations.register(existing, { silent: true }); return; }
+    const { name, bytes: size, lastModified } = current.media;
+    const selection = { ...current.selection, endMs: Math.max(current.selection.endMs, Math.round(current.result.endFrame * 1000 / current.result.sampleRate)) };
+    const run = AnnotationData.create({ media: AnnotationData.identity({ name, size, lastModified }), side: "A", kind: "sound-check", scope: selection,
+      template: current.annotationTemplate ?? AnnotationData.defaults("sound-check"), records: AnnotationData.issueRows(current.result),
+      metrics: AnnotationWorkbench.audioMetrics(current.result), elapsedMs: current.annotationElapsedMs ?? 0 });
+    annotationRun = { ...run, id: current.id, createdAt: current.when };
+    for (const [eventId, legacy] of Object.entries(current.manual.reviews)) applyLegacyReview(annotationRun, eventId, legacy);
+    annotations.register(annotationRun);
+  }
+
+  function applyLegacyReview(run, eventId, legacy) {
+    const row = AnnotationData.effective(run, true).find(({ originalEventId }) => originalEventId === eventId);
+    if (!row) return;
+    const status = { "确认问题": legacy.type ? AnnotationData.states[2] : AnnotationData.states[1], "驳回误报": AnnotationData.states[3], "暂无法判断": AnnotationData.states[4] }[legacy.status] ?? AnnotationData.states[0];
+    const risk = { "轻微": "低", "中等": "中", "严重": "高" }[legacy.severity] ?? row.risk;
+    const path = [...row.path.slice(0, 2), legacy.type ? legacy.type.slice(0, 80) : row.path[2]];
+    AnnotationData.edit(run, row.id, { ...row, status, risk, path, note: legacy.notes });
+  }
+
+  function syncStructuredReview(run) {
+    if (run.id !== current?.id) return;
+    annotationRun = run;
+    for (const original of run.original) {
+      const edited = run.edits[original.id];
+      const eventId = original.originalEventId;
+      if (!edited?.status) { delete current.manual.reviews[eventId]; continue; }
+      const status = { "确认正确": "确认问题", "修改后通过": "确认问题", "驳回误报": "驳回误报", "无法判断": "暂无法判断" }[edited.status] ?? "待复核";
+      const risk = { "低": "轻微", "中": "中等", "高": "严重" }[edited.risk] ?? "未设定";
+      current.manual.reviews[eventId] = { status, type: edited.path.at(-1) === original.path.at(-1) ? "" : edited.path.at(-1), severity: risk, notes: edited.note };
+    }
+    saveCurrent();
+    showEvent(); showEvents();
   }
 
   function reportForExport() {
     const scores = current.manual.scores.map((entry, i) => ({ ...entry, label: dimensionLabels[i] }));
     return { schema: "audio-video-quality-lab/report-v1", basics: { timestamp: current.when, ...current.media, selection: current.selection },
       automatic: { ...current.result, events: current.result.events.map((event) => ({ ...event, displayType: types[event.type] })) },
-      manual: { reviews: current.manual.reviews, unsavedReviewDefault: "待复核", scoring: { criteria: scores, ...Lab.weighted(scores), notes: current.manual.notes } } };
+      manual: { reviews: current.manual.reviews, unsavedReviewDefault: "待复核", scoring: { criteria: scores, ...Lab.weighted(scores), notes: current.manual.notes } },
+      structuredAnnotations: AnnotationWorkbench.read().find(({ id }) => id === current.id) ?? annotationRun };
   }
 
   function exportCsv() {
@@ -527,8 +578,12 @@
   });
   $("cancel").addEventListener("click", () => { retry = running?.logical ?? null; stopWorker(); status($("status"), "已取消处理。可重试或选择其他视频。"); enable(); });
   $("retry").addEventListener("click", () => { if (retry) dispatch(retry); });
-  $("full").addEventListener("click", () => dispatch({ type: "analyze", full: true }));
-  form.addEventListener("submit", (event) => { event.preventDefault(); if (range) dispatch({ type: "analyze", range }); });
+  function analyzeWithRules(scope) {
+    const template = AnnotationData.clone(annotations.template());
+    dispatch({ type: "analyze", ...scope, settings: template.thresholds, template });
+  }
+  $("full").addEventListener("click", () => analyzeWithRules({ full: true }));
+  form.addEventListener("submit", (event) => { event.preventDefault(); if (range) analyzeWithRules({ range }); });
   $("start").addEventListener("input", renderSelection);
   $("end").addEventListener("input", renderSelection);
   $("clear-range").addEventListener("click", () => setRange(null, null));
@@ -562,7 +617,11 @@
   reviewForm.addEventListener("submit", (event) => {
     event.preventDefault();
     if (!current || !selectedEvent) return;
-    current.manual.reviews[selectedEvent.id] = Object.fromEntries([...new FormData(reviewForm)].map(([key, value]) => [key, value.trim()]));
+    const eventId = selectedEvent.id;
+    const review = Object.fromEntries([...new FormData(reviewForm)].map(([key, value]) => [key, value.trim()]));
+    if (annotations.current()?.id !== current.id) showAnnotations();
+    annotations.change(() => applyLegacyReview(annotations.current(), eventId, review));
+    current.manual.reviews[eventId] = review;
     status($("review-state"), saveCurrent() ? "人工复核已保存。" : "复核已更新。请导出当前报告以留档。", false);
     showEvents();
   });
