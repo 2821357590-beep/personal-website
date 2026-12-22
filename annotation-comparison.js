@@ -91,7 +91,7 @@
           decision = null; notes.push("信号规则与转写依据方向冲突，需人工判定。");
         } else if (!decision || decision === "Same") decision = transcriptDecision;
       } else notes.push("文本准确性需提交参考文本，并先取得 A/B 对应范围的 Whisper 转写。");
-    }
+    } else if (runs.some((run) => run?.kind === "audio")) notes.push("未填写 TTS 参考文本，无法判断文本准确性。");
     if (terms.length) notes.push(`模型文字证据命中：A ${visual[0]?.hits.filter((hit) => hit.occurrences.length).length ?? "未生成"} / ${terms.length}，B ${visual[1]?.hits.filter((hit) => hit.occurrences.length).length ?? "未生成"} / ${terms.length}。未命中可能是采样或转写遗漏。`);
     return { direction: "A relative to B", runIds: runs.map((run) => run?.id ?? null), prompt, reference, same, sameText,
       measures, observed, contentEvidence: visual, terms, suggestion: decision, notes };
@@ -116,7 +116,7 @@
         <label>人工综合评价<textarea rows="3" data-gsb="note" maxlength="3000"></textarea></label>
         <div class="lab-actions"><button class="button button-secondary" type="button" data-gsb="take">复制自动依据到综合评价</button>
           <button class="button button-secondary" type="button" data-gsb="save">保存 A/B 结论</button></div>
-        <p class="help">${audio ? "B 可直接使用原有参考播放器。独立语种判定、发音自然度、音色克隆、音乐与音效质量未启用自动评分。" :
+        <p class="help">${audio ? "B 可直接使用原有参考播放器。文本准确性需要参考文本和双侧转写。独立语种判定、发音自然度、音色克隆、音乐与音效质量未启用自动评分。" :
           "画质与切换用采样规则，内容用关键帧模型。高级指令推理、服化道美感、表演生动性、配乐与音画一致性由人工评审。"}</p>
       </div>`;
     panel.extensions.append(section);

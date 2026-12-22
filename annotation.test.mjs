@@ -80,6 +80,7 @@ test("GSB respects A-vs-B, Same tolerance, explicit content evidence, and unequa
   voice.original = [{ code: "transcript", text: "hello 世界", path: ["音频内容", "语音", "ASR 转写"], startMs: 500, endMs: 2500 }];
   assert.deepEqual(audio.distance("Hello 世界", "hello 世界"), { referenceTokens: 3, observedTokens: 3, edits: 0, errorRate: 0 });
   assert.equal(audio.comparison({ first: a, second: b, same: 2 }).suggestion, "Good");
+  assert.match(audio.comparison({ first: a, second: b }).notes.join(" "), /未填写 TTS 参考文本/);
   assert.equal(audio.comparison({ first: a, second: b, same: 3 }).suggestion, "Same");
   const report = audio.comparison({ first: a, second: b, analyses: [voice], terms: ["世界"] });
   assert.equal(report.contentEvidence[0].hits[0].occurrences[0].startMs, 500);
