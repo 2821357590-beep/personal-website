@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import "./annotation-data.js";
 import "./av-quality-dsp.js";
+import "./annotation-video.js";
+import "./annotation-comparison.js";
 
 const data = globalThis.AnnotationData;
 const media = data.identity({ name: "fixture.wav", size: 8, lastModified: 1 });
@@ -33,6 +35,8 @@ test("transcript exports contain absolute millisecond times and exclude rejected
   assert.match(data.captions(run, false), /00:00:02,750 --> 00:00:03,210\n示例/);
   assert.match(data.captions(run, true), /WEBVTT\n\n1\n00:00:02.750/);
   assert.doesNotMatch(data.captions(run, true), /驳回/);
+  data.split(run, data.effective(run)[0], 3000);
+  assert.match(data.captions(run, true), /00:00:03.000 --> 00:00:03.210/);
 });
 
 test("rule thresholds are validated and identify a real sustained volume jump inside a slice", () => {
@@ -45,4 +49,40 @@ test("rule thresholds are validated and identify a real sustained volume jump in
   const event = data.issueRows(analyzer.finish()).find((item) => item.code === "level-jump");
   assert.equal(event.startMs, 5500);
   assert.match(event.basis, /120 ms/);
+});
+
+test("video rules find synthetic black frames, freeze and flash with absolute sample bounds", () => {
+  const width = 20, height = 12;
+  const frame = (point) => AnnotationVideo.measure(Uint8ClampedArray.from({ length: width * height * 4 },
+    (_, index) => index % 4 === 3 ? 255 : point(Math.floor(index / 4))), width, height);
+  const dark = frame(() => 0), stripe = frame((i) => i % 3 === 0 ? 112 : 36), bright = frame(() => 252);
+  const scan = AnnotationVideo.detector(data.defaults("video").thresholds, { startMs: 3500, endMs: 5500 }, 250);
+  [stripe, stripe, stripe, stripe, dark, bright, dark, stripe].forEach((value, i) => scan.push(value, 3500 + 250 * i));
+  const result = scan.finish();
+  assert.ok(result.records.some(({ code, startMs }) => code === "black" && startMs === 4500));
+  assert.ok(result.records.some(({ code, startMs }) => code === "repeat" && startMs === 3500));
+  assert.ok(result.records.some(({ code }) => code === "flicker"));
+  assert.equal(result.metrics.frameCount, 8);
+  assert.ok(result.records.every(({ endMs }) => endMs <= 5500));
+});
+
+test("GSB respects A-vs-B, Same tolerance, explicit content evidence, and unequal rule coverage", () => {
+  const clip = (side, count) => {
+    const result = sample(Array.from({ length: count }, (_, n) => ({ code: "clipping", source: "PCM 规则", startMs: 2710 + n, endMs: 2750 })));
+    result.scope = { mode: "full", startMs: 0, endMs: 60000 };
+    result.metrics.analyzedMs = 60000;
+    result.side = side;
+    return result;
+  };
+  const a = clip("A", 1), b = clip("B", 2);
+  const audio = AnnotationComparison;
+  const voice = structuredClone(a);
+  voice.original = [{ code: "transcript", text: "hello 世界", path: ["音频内容", "语音", "ASR 转写"], startMs: 500, endMs: 2500 }];
+  assert.deepEqual(audio.distance("Hello 世界", "hello 世界"), { referenceTokens: 3, observedTokens: 3, edits: 0, errorRate: 0 });
+  assert.equal(audio.comparison({ first: a, second: b, same: 2 }).suggestion, "Good");
+  assert.equal(audio.comparison({ first: a, second: b, same: 3 }).suggestion, "Same");
+  const report = audio.comparison({ first: a, second: b, analyses: [voice], terms: ["世界"] });
+  assert.equal(report.contentEvidence[0].hits[0].occurrences[0].startMs, 500);
+  b.template.thresholds.clipLevel = 1;
+  assert.equal(audio.comparison({ first: a, second: b }).suggestion, null);
 });

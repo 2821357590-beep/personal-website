@@ -186,7 +186,6 @@
       history = []; redo = []; chosen.clear(); selected = null; page = 0; editor.hidden = true;
       if (!silent) persist("标注已生成并保存。重新分析会建立独立记录。");
       render();
-      options.updated?.(session);
     }
 
     function begin(report, details) {
@@ -233,7 +232,10 @@
       if (seek) {
         stopPreview();
         const player = sourcePlayer(row);
-        if (player && Number.isFinite(player.duration)) player.currentTime = Math.min(player.duration, row.startMs / 1000);
+        if (player && Number.isFinite(player.duration)) {
+          options.beforeSeek?.();
+          player.currentTime = Math.min(player.duration, row.startMs / 1000);
+        }
       }
       editor.hidden = false;
       const disabled = row.id === "new";
@@ -242,7 +244,7 @@
       scoped("text-label").hidden = row.text == null;
       for (const [name, value] of Object.entries({ first: row.path[0], second: row.path[1], third: row.path[2], risk: row.risk, status: row.status,
         start: seconds(row.startMs), end: seconds(row.endMs), note: row.note ?? "", text: row.text ?? "" })) editor.elements[name].value = value;
-      scoped("listen").disabled = !sourcePlayer(row);
+      scoped("listen").disabled = !sourcePlayer(row) && !options.canAudition?.(session);
       scoped("split").disabled = disabled || row.endMs <= row.startMs;
       scoped("remove").disabled = disabled;
     }
@@ -275,12 +277,16 @@
     scoped("listen").addEventListener("click", async () => {
       if (!selected) return;
       const player = sourcePlayer(selected);
-      if (!player) return;
       let range;
       try { range = data.interval(session, inputRange().startMs, inputRange().endMs); } catch (error) { status(error.message, true); return; }
+      if (!player) {
+        if (options.canAudition?.(session)) options.audition?.({ ...range, endMs: Math.min(session.scope.endMs, Math.max(range.endMs, range.startMs + 120)) }, scoped("loop").checked);
+        return;
+      }
       stopPreview();
       const start = Math.max(0, Math.min(range.startMs / 1000, player.duration - .01));
       const end = Math.min(Math.max(start + .12, range.endMs / 1000), player.duration);
+      options.beforeSeek?.();
       const tick = () => {
         if (player.currentTime < end && !player.ended) return;
         if (scoped("loop").checked) { player.currentTime = start; if (player.ended) player.play().catch(() => stopPreview()); }
@@ -303,9 +309,11 @@
       scoped("scope").textContent = session ? `${session.media.name} · 原媒体 ${seconds(session.scope.startMs)}–${seconds(session.scope.endMs)} 秒 · 规则 ${session.template.version}` : "";
       if (!session) { scoped("metrics").textContent = ""; return; }
       const { metrics } = session;
-      scoped("metrics").textContent = Number.isFinite(metrics.analyzedMs) ?
+      const summary = Number.isFinite(metrics.analyzedMs) ?
         `自动信号指标 · 实测 ${seconds(metrics.analyzedMs)} 秒 · Peak ${metrics.peakDb?.toFixed(2) ?? "—"} dBFS · RMS ${metrics.rmsDb?.toFixed(2) ?? "—"} dBFS · 近满幅样本 ${metrics.clippingSamples}${metrics.omitted ? ` · 另有 ${metrics.omitted} 条规则事件计数未列出` : ""}` :
         Number.isFinite(metrics.frameCount) ? `自动画质指标 · ${metrics.frameCount} 个采样帧 · ${metrics.sampleFps} fps · 平均亮度 ${metrics.meanLuma.toFixed(1)}/255` : metrics.description ?? "";
+      const burden = data.riskIndex(session);
+      scoped("metrics").textContent = summary + (burden === null ? "" : ` · 自动辅助指标 ${burden.toFixed(2)} 规则风险点/分钟（越低代表触发的规则负担越小）`);
       const rows = data.effective(session);
       const filtered = rows.filter((row) => !routeFilter || row.status === routeFilter);
       page = Math.max(0, Math.min(page, Math.ceil(filtered.length / pageSize) - 1));
@@ -351,16 +359,18 @@
 
     function saveFile(format) {
       if (!session) return;
-      const payload = { schema: data.schema, runs: [session], comparison: options.comparison?.() ?? null, manualScores: options.scores?.() ?? null };
+      const payload = { schema: data.schema, runs: [session], automaticRiskPointsPerMinute: data.riskIndex(session),
+        comparison: options.comparison?.() ?? null, manualScores: options.scores?.() ?? null };
       const prefix = "media-annotations";
       const download = (extension, content, type) => Lab.download(`${prefix}.${extension}`, content, type + ";charset=utf-8");
       if (format === "JSON") download("json", JSON.stringify(payload, null, 2), "application/json");
       else if (format === "JSONL") download("jsonl", JSON.stringify(payload) + "\n", "application/x-ndjson");
       else if (format === "CSV") {
         const rows = data.effective(session, true);
-        Lab.downloadCsv(prefix + ".csv", [["media", "media_key", "side", "scope", "rule_version", "source_version", "level_1", "level_2", "level_3", "start_ms", "end_ms",
+        Lab.downloadCsv(prefix + ".csv", [["row_type", "run_json", "media", "media_key", "side", "scope", "rule_version", "source_version", "level_1", "level_2", "level_3", "start_ms", "end_ms",
           "source", "basis", "metric", "risk", "status", "note", "text", "removed", "original_json", "manual_scores", "gsb"],
-          ...rows.map((row) => [session.media.name, session.media.key, session.side, session.scope.mode, session.template.version, row.version,
+          ["report", JSON.stringify(payload), session.media.name],
+          ...rows.map((row) => ["annotation", "", session.media.name, session.media.key, session.side, session.scope.mode, session.template.version, row.version,
             ...row.path, row.startMs, row.endMs, row.source, row.basis, row.indicator, row.risk, row.status, row.note, row.text, !!row.removed,
             JSON.stringify(session.original.find(({ id }) => id === row.id) ?? null), JSON.stringify(payload.manualScores), JSON.stringify(payload.comparison)])]);
       } else download(format === "SRT" ? "srt" : "vtt", data.captions(session, format === "WebVTT"), format === "SRT" ? "application/x-subrip" : "text/vtt");
@@ -374,9 +384,9 @@
       return { startMs, endMs, mode: "segment" };
     }
 
-    async function run(mode, analyze = options.analyze) {
+    async function run(mode, analyze = options.analyze, sideOverride) {
       if (activeRun) return;
-      const side = scoped("side")?.value ?? "A";
+      const side = sideOverride ?? scoped("side")?.value ?? "A";
       const sample = options.sample?.(side);
       if (!sample?.file) { status(`请先选择样本 ${side}。`, true); return; }
       let scope;
@@ -390,7 +400,7 @@
         const result = await analyze({ sample, scope, template: version, progress, signal: controller.signal });
         controller.signal.throwIfAborted();
         if (sample.file !== options.sample?.(side)?.file) throw Error("分析期间更换了文件，请重新执行标注。");
-        begin(result, { media: data.identity(sample.file), side, elapsedMs: Math.round(performance.now() - started), template: version });
+        return begin(result, { media: data.identity(sample.file), side, elapsedMs: Math.round(performance.now() - started), template: version });
       } catch (error) { status(controller.signal.aborted ? "已取消分析。" : error.message, !controller.signal.aborted); }
       finally { activeRun = null; scoped("progress").hidden = true; scoped("cancel").hidden = true; scoped("full").disabled = scoped("range").disabled = false; }
     }
@@ -407,8 +417,10 @@
     scoped("filter").addEventListener("change", () => { routeFilter = scoped("filter").value; chosen.clear(); page = 0; render(); });
     window.addEventListener("pagehide", () => { activeRun?.abort(); stopPreview(); });
     render();
-    return { run, register, begin, render, status, extensions: scoped("extensions"), template: () => template, current: () => session,
-      selection: () => scoped("from")?.value !== "" || scoped("to")?.value !== "" ? "segment" : "full" };
+    return { run, register, begin, render, status, change, extensions: scoped("extensions"), template: () => template, current: () => session,
+      selection: () => scoped("from")?.value !== "" || scoped("to")?.value !== "" ? "segment" : "full",
+      comparisonScope: () => scoped("from")?.value !== "" || scoped("to")?.value !== "" ?
+        { mode: "segment", startMs: Math.round(scoped("from").valueAsNumber * 1000), endMs: Math.round(scoped("to").valueAsNumber * 1000) } : { mode: "full" } };
   }
 
   globalThis.AnnotationWorkbench = { mount, read, localWorker, audio, audioMetrics };

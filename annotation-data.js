@@ -3,6 +3,7 @@
   const schema = "media-annotations/v1";
   const states = ["待复核", "确认正确", "修改后通过", "驳回误报", "无法判断"];
   const risks = ["低", "中", "高", "不适用"];
+  const riskPoints = { "低": 1, "中": 2, "高": 3, "不适用": 0 };
   const topic = (group, label, definition, positive, negative, risk = "中") => ({ path: group.split("/").concat(label), definition, positive, negative, risk, weight: 1 });
   const audio = (group, label, ...description) => topic("音频质量/" + group, label, ...description);
   const video = (group, label, ...description) => topic("视频质量/" + group, label, ...description);
@@ -113,8 +114,8 @@
   function split(session, row, ms) {
     if (!Number.isInteger(ms) || ms <= row.startMs || ms >= row.endMs) throw Error("拆分时间必须严格位于标注区间内。");
     edit(session, row.id, { ...row, endMs: ms, status: states[2] });
-    return add(session, { path: row.path, risk: row.risk, startMs: ms, endMs: row.endMs, basis: row.basis,
-      indicator: row.indicator, text: row.text, note: row.note, derivedFrom: [row.id] });
+    return add(session, { code: row.code, path: row.path, risk: row.risk, startMs: ms, endMs: row.endMs, basis: row.basis,
+      indicator: row.indicator, text: row.text, note: row.code === "transcript" ? "已人工拆分，核对各段对应文本。" : row.note, derivedFrom: [row.id] });
   }
 
   function merge(session, rows) {
@@ -154,6 +155,14 @@
     return summary;
   }
 
+  function riskIndex(run) {
+    const duration = run.metrics.analyzedMs ?? (run.scope.endMs - run.scope.startMs);
+    const available = !run.metrics.omitted && duration >= 1000 && (Number.isFinite(run.metrics.analyzedMs) || run.metrics.frameCount >= 4);
+    if (!available) return null;
+    const points = run.original.reduce((sum, row) => sum + (riskPoints[row.risk] ?? 0) * (run.template.labels[row.code]?.weight ?? 1), 0);
+    return 60000 * points / duration;
+  }
+
   const captionTime = (ms, separator = ".") => {
     const [h, m, s, milli] = [Math.floor(ms / 3600000), Math.floor(ms / 60000) % 60, Math.floor(ms / 1000) % 60, ms % 1000];
     return [h, m, s].map((value) => String(value).padStart(2, "0")).join(":") + separator + String(milli).padStart(3, "0");
@@ -167,6 +176,6 @@
     return (vtt ? "WEBVTT\n\n" : "") + body + "\n";
   }
 
-  globalThis.AnnotationData = { schema, states, risks, labels, identity, id, clone, clean, defaults, rules, create, issueRows,
-    effective, interval, edit, add, remove, split, merge, aggregate, captions };
+  globalThis.AnnotationData = { schema, states, risks, labels, riskPoints, identity, id, clone, clean, defaults, rules, create, issueRows,
+    effective, interval, edit, add, remove, split, merge, aggregate, riskIndex, captions };
 })();

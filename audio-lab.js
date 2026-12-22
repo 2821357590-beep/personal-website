@@ -125,6 +125,7 @@
       if (state.url) URL.revokeObjectURL(state.url);
       state.url = URL.createObjectURL(file);
       state.file = file;
+      comparison.refresh();
       state.fileName = file.name;
       state.peaks = [];
       state.ready = false;
@@ -183,8 +184,10 @@
       const deck = annotationDeck(run.side);
       return deck.file && deck.ready && AnnotationData.identity(deck.file).key === run.media.key ? deck.audio : null;
     },
-    scores: () => ({ scores: readRatings(), total: Lab.weighted(readRatings()).value })
+    scores: () => ({ scores: readRatings(), total: Lab.weighted(readRatings()).value }), comparison: () => comparison.output()
   });
+  AnnotationModels.mountAudio(annotations);
+  const comparison = AnnotationComparison.mount(annotations, { kind: "audio", sample: annotationSample });
 
   function updatePlayback() {
     mark.disabled = !target.ready;

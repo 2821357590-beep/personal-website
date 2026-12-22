@@ -22,6 +22,9 @@
   const annotations = AnnotationWorkbench.mount($("annotations"), {
     kind: "sound-check",
     player: (run) => picked && AnnotationData.identity(picked).key === run.media.key && nativeReady() ? video : null,
+    canAudition: (run) => picked && AnnotationData.identity(picked).key === run.media.key && Boolean(info?.audio),
+    audition: (selection, loop) => audition({ ...selection, endMs: Math.min(info.video.durationMs, selection.endMs) }, loop),
+    updated: syncStructuredReview,
     scores: () => current ? { ...Lab.weighted(current.manual.scores), scores: current.manual.scores } : null
   });
   let annotationRun = null;
@@ -295,9 +298,9 @@
     catch { status($("preview-state"), "视频无法跳转，可使用本地音频试听。", true); }
   }
 
-  function audition(selection) {
+  function audition(selection, loop = false) {
     if (!selection || running || !info?.audio) return;
-    stopVideo(); listen.pause();
+    stopVideo(); listen.pause(); listen.loop = loop;
     if (!nativeReady()) { dispatch({ type: "preview", range: selection }); return; }
     seek(selection.startMs);
     videoStopMs = selection.endMs;
@@ -493,14 +496,32 @@
       template: current.annotationTemplate ?? AnnotationData.defaults("sound-check"), records: AnnotationData.issueRows(current.result),
       metrics: AnnotationWorkbench.audioMetrics(current.result), elapsedMs: current.annotationElapsedMs ?? 0 });
     annotationRun = { ...run, id: current.id, createdAt: current.when };
-    for (const row of annotationRun.original) {
-      const legacy = current.manual.reviews[row.originalEventId];
-      if (legacy) {
-        const status = { "确认问题": AnnotationData.states[1], "驳回误报": AnnotationData.states[3], "暂无法判断": AnnotationData.states[4] }[legacy.status] ?? AnnotationData.states[0];
-        AnnotationData.edit(annotationRun, row.id, { ...row, status, note: [legacy.type, legacy.notes].filter(Boolean).join(" · ") });
-      }
-    }
+    for (const [eventId, legacy] of Object.entries(current.manual.reviews)) applyLegacyReview(annotationRun, eventId, legacy);
     annotations.register(annotationRun);
+  }
+
+  function applyLegacyReview(run, eventId, legacy) {
+    const row = AnnotationData.effective(run, true).find(({ originalEventId }) => originalEventId === eventId);
+    if (!row) return;
+    const status = { "确认问题": legacy.type ? AnnotationData.states[2] : AnnotationData.states[1], "驳回误报": AnnotationData.states[3], "暂无法判断": AnnotationData.states[4] }[legacy.status] ?? AnnotationData.states[0];
+    const risk = { "轻微": "低", "中等": "中", "严重": "高" }[legacy.severity] ?? row.risk;
+    const path = [...row.path.slice(0, 2), legacy.type ? legacy.type.slice(0, 80) : row.path[2]];
+    AnnotationData.edit(run, row.id, { ...row, status, risk, path, note: legacy.notes });
+  }
+
+  function syncStructuredReview(run) {
+    if (run.id !== current?.id) return;
+    annotationRun = run;
+    for (const original of run.original) {
+      const edited = run.edits[original.id];
+      const eventId = original.originalEventId;
+      if (!edited?.status) { delete current.manual.reviews[eventId]; continue; }
+      const status = { "确认正确": "确认问题", "修改后通过": "确认问题", "驳回误报": "驳回误报", "无法判断": "暂无法判断" }[edited.status] ?? "待复核";
+      const risk = { "低": "轻微", "中": "中等", "高": "严重" }[edited.risk] ?? "未设定";
+      current.manual.reviews[eventId] = { status, type: edited.path.at(-1) === original.path.at(-1) ? "" : edited.path.at(-1), severity: risk, notes: edited.note };
+    }
+    saveCurrent();
+    showEvent(); showEvents();
   }
 
   function reportForExport() {
@@ -596,7 +617,11 @@
   reviewForm.addEventListener("submit", (event) => {
     event.preventDefault();
     if (!current || !selectedEvent) return;
-    current.manual.reviews[selectedEvent.id] = Object.fromEntries([...new FormData(reviewForm)].map(([key, value]) => [key, value.trim()]));
+    const eventId = selectedEvent.id;
+    const review = Object.fromEntries([...new FormData(reviewForm)].map(([key, value]) => [key, value.trim()]));
+    if (annotations.current()?.id !== current.id) showAnnotations();
+    annotations.change(() => applyLegacyReview(annotations.current(), eventId, review));
+    current.manual.reviews[eventId] = review;
     status($("review-state"), saveCurrent() ? "人工复核已保存。" : "复核已更新。请导出当前报告以留档。", false);
     showEvents();
   });

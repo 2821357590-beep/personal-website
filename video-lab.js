@@ -22,12 +22,31 @@
     video: slot.querySelector("video"),
     capture: slot.querySelector("button"),
     status: slot.querySelector(".status"),
+    file: null,
     name: "",
     url: "",
     ready: false,
     previousMuted: false
   }));
   const [a, b] = clips.map(({ video }) => video);
+  const annotationClip = (side) => clips.find((clip) => clip.side === side);
+  const annotationSample = (side) => {
+    const clip = annotationClip(side);
+    return { file: clip.file, player: clip.video };
+  };
+  const annotations = AnnotationWorkbench.mount(select("video-annotations"), {
+    kind: "video", sideLabel: "视频样本", sample: annotationSample, analyze: AnnotationVideo.analyze,
+    player: (run) => {
+      const clip = annotationClip(run.side);
+      return clip.file && clip.ready && AnnotationData.identity(clip.file).key === run.media.key ? clip.video : null;
+    },
+    beforeSeek: () => {
+      if (sync.checked) { sync.checked = false; sync.dispatchEvent(new Event("change")); }
+    },
+    scores: collect, comparison: () => comparison.output()
+  });
+  AnnotationModels.mountVideo(annotations);
+  const comparison = AnnotationComparison.mount(annotations, { kind: "video", sample: annotationSample });
   let frames = Lab.readLocal("video-frames:v1", [], (value) => Array.isArray(value) && value.every((item) => Lab.isObject(item) &&
     [item.id, item.side, item.time, item.name, item.note].every((field) => typeof field === "string")));
   const imageUrls = new Map();
@@ -257,6 +276,8 @@
       updateSync();
       if (clip.url) URL.revokeObjectURL(clip.url);
       clip.url = URL.createObjectURL(file);
+      clip.file = file;
+      comparison.refresh();
       clip.name = file.name;
       clip.video.src = clip.url;
       clip.input.setAttribute("aria-busy", "true");
