@@ -8,7 +8,10 @@
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./lab.css">
   <link rel="stylesheet" href="./av-quality.css">
+  <link rel="stylesheet" href="./annotation.css">
   <script src="./lab.js" defer></script>
+  <script src="./annotation-data.js" defer></script>
+  <script src="./annotation-workbench.js" defer></script>
   <script src="./av-quality-charts.js" defer></script>
   <script src="./av-quality.js" defer></script>
   <script src="./script.js" defer></script>
@@ -92,6 +95,7 @@
       </div>
     </section>
 
+    <section class="card lab-card lab-columns annotation-workbench" id="aql-annotations" aria-label="结构化音质标注"></section>
     <section class="card lab-card" aria-labelledby="aql-events-title">
       <h2 id="aql-events-title">异常事件与人工复核</h2>
       <p class="help" id="aql-event-help">规则检测发现的是复核线索，人工结论会单独保存。</p>
